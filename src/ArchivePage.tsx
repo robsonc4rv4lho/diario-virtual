@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { getEntries, postEntry, postEntryMedia, postEntryPhotoPresign, postEntryPhotoAttach } from "./archive-api";
+import { getEntries, postEntry, postEntryMedia, postEntryPhotoPresign, postEntryPhotoAttach, postArchiveImport } from "./archive-api";
 import styles from "./ArchivePage.module.css";
 
 type MediaItem = { title: string; url?: string; filename?: string; kind: "youtube" | "spotify" | "photo" };
@@ -100,18 +100,6 @@ function memoryToneStyle(entry: Entry): React.CSSProperties {
   return { "--memory-a": colorA, "--memory-b": colorB } as React.CSSProperties;
 }
 
-const initialEntries: Entry[] = [
-  { id: "r1", date: "2014 · Trabalho de conclusão de curso", title: "Por Obrigação ou Por Prazer?", movement: 0, special: true, excerpt: "Um trabalho que aproximava dois assuntos que nem sempre aparecem juntos: leitura e lazer.", body: "Em 2014, enquanto concluía o Curso Superior de Tecnologia em Gestão Desportiva e de Lazer no IFRN Campus Natal Cidade Alta, apresentei um trabalho que aproximava dois assuntos que nem sempre aparecem juntos: leitura e lazer. O título era uma pergunta direta — “Por obrigação ou por prazer? O hábito de ler como forma de lazer”. Sob a orientação do Prof. Dr. Marcel Lúcio Matias Ribeiro, procurei compreender como a leitura escolhida livremente podia participar da vida dos jovens e da construção da qualidade de vida." },
-  { id: "r2", date: "outubro de 2019", title: "O Princípio e a Primeira Saída de Casa", movement: 1, excerpt: "Eu saí da casa dos meus pais para começar uma nova vida. Casei, e Helena já estava a caminho.", body: "Não tenho medo de dizer que o ano de 2020 foi um ano conturbado para todo mundo, não só com o que veio acontecer em meados de 16 de março com o lance da pandemia e quarentenas, mas com tudo que veio acontecendo e ganhando forma no ano anterior também. Em outubro do ano anterior eu saí da casa dos meus pais para começar uma nova vida com a mulher com quem escolhi me casar. Eu estava me casando, saindo da casa dos meus pais e ia ser pai, tudo de uma vez." },
-  { id: "r3", date: "01 de março de 2020", title: "O Nascimento de Helena", movement: 1, excerpt: "Domingo, dia 1º de março às 20h59 ficará marcado para mim.", body: "Com a casa adquirida e parte dos móveis conquistados com suor e crises de ansiedade, veio a chegada da minha filha. Ela estava prevista para o final de semana de carnaval, mas ela não quis vir. Domingo, dia 1º de março às 20h59 ficará marcado para mim." },
-  { id: "r4", date: "2019–2020 · texto de abertura do documento", title: "O princípio: mudanças que chegaram juntas", movement: 2, excerpt: "Casamento, uma casa, a chegada de Helena e um mundo que mudava de repente.", body: "Não tenho medo de dizer que o ano de 2020 foi um ano conturbado para todo mundo, mas muita coisa já vinha acontecendo e ganhando forma no ano anterior. Eu estava me casando, saindo da casa dos meus pais e ia ser pai, tudo de uma vez." },
-  { id: "r35", date: "Terça-feira · 01 de dezembro de 2020", title: "01 de dezembro de 2020", movement: 3, excerpt: "Uma lembrança sobre julgamentos, cobranças e a tentativa de encontrar espaço para si.", body: "Deve existir uma meia dúzia de coisas que jogam pra baixo na velocidade da luz, uma delas é questionar meu modo de vida. Às vezes, escrever ajuda a organizar o que parece não caber dentro da cabeça." },
-  { id: "r56", date: "Terça-feira · 08 de junho de 2021", title: "08 de junho de 2021", movement: 4, excerpt: "Queria começar meu texto dizendo que sei exatamente como estou me sentindo, mas se definisse algum sentimento eu estaria mentindo pra mim mesmo.", body: "Queria começar meu texto dizendo que sei exatamente como estou me sentindo, mas se definisse algum sentimento eu estaria mentindo pra mim mesmo. Estar confuso não é um sentimento válido, é?" },
-  { id: "r86", date: "15 de abril de 2024", title: "Quiero darte un beso, perder contigo mi tiempo", movement: 5, excerpt: "Trechos de uma música em espanhol e a vontade de transformar palavras em vivências corriqueiras.", body: "Trechos de uma música em espanhol, que consegui captar/traduzir algumas palavras e, poxa, como eu queria poder fazer com que esses trechos se tornassem vivências corriqueiras. Talvez, repito, talvez já tenha cativado um pouquinho..." },
-  { id: "r87", date: "01 de agosto de 2026", title: "A dor de ficar longe e a busca pelo equilíbrio", movement: 5, excerpt: "Uma apresentação de quem sou hoje e de coisas que ainda estou tentando compreender.", body: "Deixa eu me apresentar direito, eu sou Robson, tenho 35 anos e trabalho como auxiliar administrativo num escritório de leilões. Da outra vez que eu vim aqui eu estava tão sobrecarregado, tão emocionalmente abalado que há algumas coisas que acho que não consegui explicar o que que tava acontecendo." },
-  { id: "r88", date: "05 de setembro de 2026", title: "Memórias do início de setembro", movement: 5, excerpt: "Este registro ainda não tem texto.", body: "Este registro ainda não tem texto." },
-];
-
 export default function HomePage() {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -131,6 +119,8 @@ export default function HomePage() {
   const [mediaUrl, setMediaUrl] = useState("");
   const [savingMedia, setSavingMedia] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [importStatus, setImportStatus] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -149,6 +139,23 @@ export default function HomePage() {
     const needle = query.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     return (!needle || haystack.includes(needle)) && (activeMovement === "all" || entry.movement === activeMovement);
   }), [entries, query, activeMovement]);
+
+  async function importBackup(file?: File) {
+    if (!file || importing) return;
+    setImporting(true); setImportStatus(""); setLoadError("");
+    try {
+      if (file.size > 20_000_000) throw new Error("O backup precisa ter até 20 MB.");
+      const parsed = JSON.parse(await file.text());
+      const records = Array.isArray(parsed) ? parsed : parsed.entries;
+      if (!Array.isArray(records)) throw new Error("O JSON não contém uma lista de memórias.");
+      const result = await postArchiveImport(records);
+      const { entries: saved } = await getEntries();
+      setEntries(saved.map((entry) => ({ id: entry.id, date: entry.entryDate, title: entry.title, movement: entry.movementIndex, excerpt: entry.excerpt, body: entry.bodyHtml, special: entry.isSpecial, mediaItems: Array.isArray(entry.mediaItems) ? entry.mediaItems as MediaItem[] : [] })));
+      setImportStatus(`${result.imported} de ${result.received} memórias recebidas foram adicionadas. Os registros já existentes foram preservados.`);
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : "Não foi possível importar este backup.");
+    } finally { setImporting(false); }
+  }
 
   async function saveEntry() {
     if (!title.trim() || !body.trim() || savingEntry) return;
@@ -265,8 +272,8 @@ export default function HomePage() {
           </button>
         </article>)}
         {loading && <div className={styles.empty}><span>◌</span><h3>Preparando o arquivo.</h3><p>Estamos abrindo suas lembranças guardadas.</p></div>}
-        {!loading && entries.length === 0 && !loadError && <div className={styles.empty}><span>✧</span><h3>O arquivo está pronto para receber novas lembranças.</h3><p>Assim que os registros históricos forem transferidos, eles aparecerão aqui. Você também pode começar um novo capítulo.</p><Button onClick={() => setCreating(true)}>Acrescentar primeira memória</Button></div>}
-        {!loading && loadError && <div className={styles.empty}><span>!</span><h3>O arquivo não abriu como esperado.</h3><p>{loadError}</p></div>}
+        {!loading && entries.length === 0 && !loadError && <div className={styles.empty}><span>✧</span><h3>O arquivo está pronto para receber suas lembranças.</h3><p>Você pode restaurar um backup JSON exportado do Floot ou começar um novo capítulo.</p><label className={styles.photoUpload}>{importing ? "Importando arquivo…" : "＋ Importar backup JSON"}<input type="file" accept=".json,application/json" disabled={importing} onChange={(event) => { void importBackup(event.target.files?.[0]); event.currentTarget.value = ""; }}/></label><Button variant="outline" onClick={() => setCreating(true)}>Acrescentar primeira memória</Button></div>}
+        {importStatus && <p className={styles.notice} role="status">{importStatus}</p>}{!loading && loadError && <div className={styles.empty}><span>!</span><h3>O arquivo não abriu como esperado.</h3><p>{loadError}</p></div>}
         {!loading && entries.length > 0 && filtered.length === 0 && <div className={styles.empty}><span>⌕</span><h3>Nenhuma lembrança encontrada.</h3><p>Tente outra palavra ou percorra os movimentos do diário.</p></div>}
       </div>
     </section>
