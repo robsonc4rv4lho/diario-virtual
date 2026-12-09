@@ -1,6 +1,8 @@
 name: Check Archive Vivo build
 
 on:
+  push:
+    branches: [migration/floot-archive]
   pull_request:
     branches: [main]
   workflow_dispatch:
