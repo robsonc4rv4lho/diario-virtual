@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { getEntries, postEntry, postEntryMedia, postEntryPhotoPresign, postEntryPhotoAttach } from "./archive-api";
-import styles from "./_index.module.css";
+import styles from "./ArchivePage.module.css";
 
 type MediaItem = { title: string; url?: string; filename?: string; kind: "youtube" | "spotify" | "photo" };
 type Entry = { id: string; date: string; title: string; movement: number; excerpt: string; body: string; special?: boolean; mediaItems?: MediaItem[] };
@@ -234,15 +234,15 @@ export default function HomePage() {
       <div className={styles.topline}><span className={styles.eyebrow}>ARQUIVO PESSOAL · 2014—2026</span><span className={styles.liveMark}><i /> EM MOVIMENTO</span></div>
       <p className={styles.preTitle}>Um lugar para voltar, lembrar e continuar.</p>
       <h1>Histórias, Passos<br/><em>e Recomeços.</em></h1>
-      <p className={styles.manifesto}>O diário não é um registo de dor, é um testamento de que continuaste a caminhar, a aprender e a encontrar a luz e a leveza pelo caminho.</p>
-      <p className={styles.intro}>Um arquivo de quem fui, do que vivi e de tudo o que ainda estou aprendendo a ser. Algumas lembranças chegam inteiras; outras, aos poucos. Todas têm lugar.</p>
+      <p className={styles.manifesto}>Este diário não é um registo de dor, é um testamento de que continuei a caminhar, a aprender e a encontrar a luz e a leveza pelo caminho.</p>
+      <p className={styles.intro}>Um registro de quem fui, do que vivi e de tudo o que ainda estou aprendendo a ser. Algumas lembranças chegam inteiras; outras, aos poucos. Todas têm lugar.</p>
       <div className={styles.headerFoot}><span>MEMÓRIA EM CONSTRUÇÃO</span><span>01 — ∞</span></div>
     </header>
 
     <section className={styles.atmosphere} aria-label="Imagens do arquivo">
-      <figure><img src="/_cdn/static/a51af66c-bcd7-490e-92e5-8113964fdd9d.png" alt="Luz de fim de tarde atravessando uma janela"/><figcaption>o que a luz alcança</figcaption></figure>
-      <figure><img src="/_cdn/static/8d5ab101-33b7-40ed-a66d-7e8a2bfe62c9.png" alt="Caminho entre a vegetação ao entardecer"/><figcaption>o caminho que continua</figcaption></figure>
-      <figure><img src="/_cdn/static/025c37a3-208a-4f5e-8e7c-d5bb61c80a21.png" alt="Caderno aberto sob uma luz quente"/><figcaption>o que merece permanecer</figcaption></figure>
+      <figure><img src="/diario-virtual/assets/arquivo-luz-janela.png" alt="Luz de fim de tarde atravessando uma janela"/><figcaption>o que a luz alcança</figcaption></figure>
+      <figure><img src="/diario-virtual/assets/arquivo-caminho.png" alt="Caminho entre a vegetação ao entardecer"/><figcaption>o caminho que continua</figcaption></figure>
+      <figure><img src="/diario-virtual/assets/arquivo-papel-memoria.png" alt="Caderno aberto sob uma luz quente"/><figcaption>o que merece permanecer</figcaption></figure>
     </section>
 
     <section className={styles.tools} aria-label="Explorar o diário">
