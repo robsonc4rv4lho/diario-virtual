@@ -13,3 +13,5 @@ export async function postEntryPhotoPresign(input: { entryId: string; filename: 
   return { filename: result.path, presignedUrl: result.signedUrl, headers: { "Content-Type": input.contentType } };
 }
 export const postEntryPhotoAttach = (input: { entryId: string; filename: string; title: string }) => request<{ mediaItems: any[] }>("archive_photo_attach", "POST", { entryId: input.entryId, path: input.filename, title: input.title });
+
+export const postArchiveImport = (entries: unknown[]) => request<{ success: boolean; received: number; imported: number }>("archive_import", "POST", { entries });
