@@ -753,7 +753,7 @@ body{padding:35px 14px 60px}h1{font-size:2.2rem;letter-spacing:2px}.manifesto{fo
     }
     status.textContent = "99 registros preservados em seis movimentos.";
     const search = document.getElementById("archive-search");
-    const normalize = (value) => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+    const normalize = (value) => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     search.addEventListener("input", () => {
       const term = normalize(search.value.trim());
       document.querySelectorAll(".movimento").forEach((section) => {
