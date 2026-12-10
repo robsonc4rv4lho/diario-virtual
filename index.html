@@ -526,6 +526,20 @@ body{padding:35px 14px 60px}h1{font-size:2.2rem;letter-spacing:2px}.manifesto{fo
     linear-gradient(90deg,var(--temp-1),var(--temp-2));
   box-shadow:0 22px 55px rgba(0,0,0,.68),0 0 30px color-mix(in srgb, var(--temp-2) 7%, transparent);
 }
+/* Arquivo Vivo — navegação cronológica e leitura responsiva */
+.subtitulo-arquivo{margin:10px 0 22px;color:#c8b8a0;font:italic 1.08rem/1.5 var(--fonte-subtitulo);letter-spacing:.2px}
+.archive-status{max-width:1180px;margin:0 auto 20px;color:#a99a86;font:500 .76rem/1.5 var(--fonte-sans);letter-spacing:.4px}
+.container-diario{display:block;max-width:1180px;margin:0 auto;position:relative;z-index:2}
+.movimento{margin:42px auto 58px}
+.movimento-cabecalho{display:flex;flex-direction:column;gap:7px;margin:0 0 22px;padding:0 0 14px;border-bottom:1px solid rgba(196,154,104,.2)}
+.movimento-numero{font:700 .66rem/1.4 var(--fonte-sans);letter-spacing:3px;color:#c49a68}
+.movimento-titulo{margin:0;color:#f0e8dc;font:500 clamp(1.45rem,3vw,2.15rem)/1.2 var(--fonte-subtitulo);letter-spacing:-.3px}
+.movimento-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-items:start}
+.movimento-cards .cartao-monografia,.movimento-cards .cartao-sentimento.is-open{grid-column:1/-1}
+.movimento-cards .cartao-sentimento{min-width:0}
+@media(max-width:900px){.movimento-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.movimento{margin:30px auto 42px}.movimento-cards{grid-template-columns:1fr;gap:14px}.movimento-cabecalho{margin-bottom:16px}.movimento-cards .cartao-sentimento{padding:20px 18px}}
+
 </style>
 </head>
 <body>
@@ -539,13 +553,15 @@ body{padding:35px 14px 60px}h1{font-size:2.2rem;letter-spacing:2px}.manifesto{fo
 </div>
 <header>
 <h1>Histórias, Passos e Recomeços</h1>
+<p class="subtitulo-arquivo">Um lugar para voltar, lembrar e continuar</p>
 <div class="manifesto">"O diário não é um registo de dor, é um testamento de que continuaste a caminhar, a aprender e a encontrar a luz e a leveza pelo caminho."</div>
 </header>
 
+<div id="archive-status" class="archive-status" role="status" aria-live="polite">Abrindo o arquivo histórico…</div>
 <div class="container-diario">
-
-<!-- CARD: MONOGRAFIA (Largo e Destacado) -->
-<article class="cartao-sentimento cartao-monografia">
+<section class="movimento" aria-labelledby="movimento-0">
+  <header class="movimento-cabecalho"><span class="movimento-numero">MOVIMENTO 01</span><h2 class="movimento-titulo" id="movimento-0">Antes dos recomeços</h2></header>
+  <div class="movimento-cards" data-movement-cards="0"><article class="cartao-sentimento cartao-monografia">
 <div class="cabecalho-cartao">
 <h2 class="titulo-entrada">Por Obrigação ou Por Prazer?</h2>
 </div>
@@ -650,414 +666,95 @@ body{padding:35px 14px 60px}h1{font-size:2.2rem;letter-spacing:2px}.manifesto{fo
     <p>Este trabalho mostrou que a obrigação e o prazer não precisam ser inimigos irreconciliáveis. Embora a escola desempenhe o papel essencial de introduzir o conhecimento, o verdadeiro hábito da leitura consolida-se nas brechas do tempo livre, no desinteresse produtivo do lazer e na liberdade de escolha.</p>
     <p style="font-size:0.85rem;color:#636e72;text-indent:0;margin-top:20px;text-align:center;">Publicado originalmente em 2014/2015 como Trabalho de Conclusão de Curso (TCC) no IFRN Campus Natal Cidade Alta. Orientação: Prof. Dr. Marcel Lúcio Matias Ribeiro.</p>
 </div>
-</article>
-
-<!-- CARD: Outubro de 2019 -->
-<article class="cartao-sentimento sentimento-tristeza-medo" data-temp-1="#3d82db" data-temp-2="#b070d6" data-temp-intensity="0.32" style="--temp-1:#3d82db;--temp-2:#b070d6;--temp-intensity:0.32;">
-<div class="cabecalho-cartao">
-<span class="data-entrada">Outubro de 2019</span>
-<h2 class="titulo-entrada">O Princípio e a Primeira Saída de Casa</h2>
-</div>
-<div class="conteudo-expansivel">
-<p class="texto-diario">Não tenho medo de dizer que o ano de 2020 foi um ano conturbado para todo mundo, não só com o que veio acontecer em meados de 16 de março com o lance da pandemia e quarentenas, mas com tudo que veio acontecendo e ganhando forma no ano anterior também. Deixa-me exemplificar algumas coisas, em outubro do ano passado eu saí da casa dos meus pais para começar uma nova vida com a mulher que escolhi casar, ora essa, eu casei... Pois é! Pra quem nunca havia pensado nessa possibilidade, acabou dando certo.</p>
-<p class="texto-diario">Nesse mesmo período a Helena, minha filha, já estava no forninho. Pasmem meus amigos, eu estava me casando, saindo da casa dos meus pais e ia ser pai, tudo de uma vez. Até hoje ainda brinco com um colega do trabalho que preferia um Nintendo Switch, só que agora eu não me vejo, não me imagino, não consigo sonhar em viver sem a Helena. Ela transformou muita coisa em mim. E tem sido uma transformação diária.</p>
-<p class="texto-diario">Todos esses acontecimentos, embora tenham sido maravilhosos, foram mexendo comigo. Uma simples compra de um fogão dentro do North Shopping para a casa nova me deixou em pânico. E muitas outras coisas que precisavam ser feitas ou compradas foram me assustando cada vez mais e mais, parece que eu tinha ciência de tudo o que estava conquistando, mas era como se eu não merecesse ou que não era comigo até a hora de formalizar a compra no meu nome. Foi assim com a casa, com o fogão, cama, maquina de lavar e etc. Congelei em todas as etapas, sempre me faltava o ar e eu ficava desorientado. Tempos depois descobri que todas as reações eram causadas pela famigerada ansiedade.</p>
-</div>
-</article>
-
-<!-- CARD: 1 de Março de 2020 -->
-<article class="cartao-sentimento sentimento-alegria-acolhimento" data-temp-1="#f7d046" data-temp-2="#62c5aa" data-temp-intensity="0.35" style="--temp-1:#f7d046;--temp-2:#62c5aa;--temp-intensity:0.35;">
-<div class="cabecalho-cartao">
-<span class="data-entrada">1 de Março de 2020</span>
-<h2 class="titulo-entrada">O Nascimento de Helena</h2>
-</div>
-<div class="conteudo-expansivel">
-<p class="texto-diario">Com a casa adquirida e parte dos móveis conquistados com suor e crises de ansiedade, veio à chegada da minha filha. Ela estava prevista para o final de semana de carnaval, mas ela não quis vir, fomos até curtir umas marchinhas de carnaval, pular e brincar para ver se estimulava, mas nada feito.</p>
-<p class="texto-diario">Por alguma razão, Suyanne, minha digníssima esposa precisou ir ao postinho de saúde aqui perto de casa e o médico se apavorou porque já havia dado as 40 semanas da gravidez e a menina não queria nascer. Findou que precisamos ir à maternidade e lá foi uma prova de resistência incrível, não só pelo chá de cadeira que nos deram de 12 horas de espera sem nem tentarem a indução do parto.</p>
-<p class="texto-diario">Domingo, dia 1º de março às 20h59 ficará marcado pra mim para toda a minha vida. Helena veio forte e saudável, um presente divino, uma criatura perfeita. Eu como pai estava mega emocionado, feliz, irradiante ao segurar meu pacotinho pela primeira vez.</p>
-</div>
-</article>
-
-<!-- CARD: 19 de Agosto de 2020 -->
-<article class="cartao-sentimento sentimento-raiva-medo" data-temp-1="#3d82db" data-temp-2="#e54b4b" data-temp-intensity="0.34" style="--temp-1:#3d82db;--temp-2:#e54b4b;--temp-intensity:0.34;">
-  <div class="cabecalho-cartao">
-    <span class="data-entrada">19 de Agosto de 2020</span>
-    <h2 class="titulo-entrada">Mudanças, estresse e a cerca de madeira</h2>
-  </div>
-  <div class="conteudo-expansivel">
-    <p class="texto-diario">Hoje pela manhã eu estava super estressado, com raiva eu chego a admitir. Mas qual a razão? Sei lá, não consegui racionalizar um motivo aparente. Nesses últimos dias foram dias absurdamente estressantes. Mudança no meu trabalho, mudança no trabalho da minha esposa. Mudar, sair de onde está e ir pra um lugar desconhecido. Começar tudo outra vez, gente nova, processo novo. Minha mudança foi menor e ainda assim eu tô me assustando mais do que deveria.</p>
-    <p class="texto-diario">Às 14h e hoje eu tive uma consulta com a médica do trabalho, Dra. Mayara, ela tá sendo muito gentil, desde o acolhimento, quando na manutenção, acompanhamento.. ter que me abrir, falar das coisas que penso e/ou sinto é muito difícil, dificílimo mesmo. Mas como não tô mais aguentando, preciso de ajuda pra por os pensamentos em ordem. Não só ela, mas como a psicóloga Maryanne tão me ajudando bastante com essa tarefa. A medicação também tá exercendo seu papel.</p>
-  </div>
-</article>
-
-<!-- CARD: 20 de Agosto de 2020 -->
-<article class="cartao-sentimento sentimento-tristeza-medo" data-temp-1="#f7d046" data-temp-2="#3d82db" data-temp-intensity="0.32" style="--temp-1:#f7d046;--temp-2:#3d82db;--temp-intensity:0.32;">
-  <div class="cabecalho-cartao">
-    <span class="data-entrada">20 de Agosto de 2020</span>
-    <h2 class="titulo-entrada">O pavor diante das mudanças da vida</h2>
-  </div>
-  <div class="conteudo-expansivel">
-    <p class="texto-diario">Comecei o dia ainda de madrugada quando acordei às 4h e pouco da manhã e não voltei a dormir aquele mesmo sono que estava tendo antes. Sabe aqueles cochilos picotados que você simplesmente não descansa o necessário? Pois é! Levantei de vez era umas 5h20 e fui cuidar em organizar as coisas...</p>
-    <p class="texto-diario">A consulta de hoje não teve um foco, falei sobre diversas coisas que vem acontecendo, mudanças e mais mudanças. Ficou claro então que não sei lidar com as mudanças, sejam elas físicas ou comportamentais. Já relatei sobre as mudanças do meu trabalho e do trabalho de Suyanne. Sobre a “invasão” pelos pivetes do meu condomínio. E tudo leva para o fato de que eu me sinto inseguro sobre todas as mudanças que vem acontecendo.</p>
-  </div>
-</article>
-
-<!-- CARD: 18 de Setembro de 2020 -->
-<article class="cartao-sentimento sentimento-tristeza-medo" data-temp-1="#3d82db" data-temp-2="#e54b4b" data-temp-intensity="0.34" style="--temp-1:#3d82db;--temp-2:#e54b4b;--temp-intensity:0.34;">
-  <div class="cabecalho-cartao">
-    <span class="data-entrada">18 de Setembro de 2020</span>
-    <h2 class="titulo-entrada">O peso do rancor e o cheiro de gato</h2>
-  </div>
-  <div class="conteudo-expansivel">
-    <p class="texto-diario">Faz um tempão que não consigo parar pra escrever. Nos últimos dias além da correria, também aconteceram novas brigas, novos desentendimentos. Teve o lance do acento preferencial na volta pra casa... Na noite anterior eu fui lá na casa da mãe dela encontrar Helena e ela, estávamos bem, até surgir o convite pra janta. Uma cozinha suja, cheiro horrível de cocô de gato, e ainda por cima, vômito de gato pela cozinha. Me recusei a querer comer ali. Achei que estava no meu direito, fui chamado de fresco com um olhar de reprovação.</p>
-    <p class="texto-diario">Realmente imagino que o rancor guardado se deve a gravidez, ao parto, ao fato de ser mãe, pois tudo isso não aconteceu conforme os planos dela, há sempre um ressentimento quanto aos elogios vazios que as pessoas fazem por eu exercer meu papel de pai.</p>
-  </div>
-</article>
-
-<!-- CARD: 21 de Setembro de 2020 -->
-<article class="cartao-sentimento sentimento-raiva-medo" data-temp-1="#e54b4b" data-temp-2="#b070d6" data-temp-intensity="0.36" style="--temp-1:#e54b4b;--temp-2:#b070d6;--temp-intensity:0.36;">
-  <div class="cabecalho-cartao">
-    <span class="data-entrada">21 de Setembro de 2020</span>
-    <h2 class="titulo-entrada">Pressão 17/11 e o desespero no SESMT</h2>
-  </div>
-  <div class="conteudo-expansivel">
-    <p class="texto-diario">Pressão 17/11. Quase tendo um troço. Remédios, Diazepam para acalmar a cabeça, e eu só pensando “como será que está minha filha?”, tentei pleitear um BH... Nervoso, sem saber o que fazer, cheguei a ameaçar ir embora quando desse a hora que eu precisava ir.</p>
-    <p class="texto-diario">Precisei pegar uma espuminha extra, quando saí do SESMT passei lá no ambulatório só pra ver a se a Dra. Mayara estava por lá... Por infelicidade do destino, ela não estava lá. Pedi então pra que meus sinais vitais fossem averiguados, e puff a pressão lá em cima. Precisei ser escoltado a Hapvida por alguém que nem sabe meu nome.</p>
-  </div>
-</article>
-
-<!-- CARD: 13 de Outubro de 2020 -->
-<article class="cartao-sentimento sentimento-alegria-tristeza" data-temp-1="#f7d046" data-temp-2="#3d82db" data-temp-intensity="0.32" style="--temp-1:#f7d046;--temp-2:#3d82db;--temp-intensity:0.32;">
-  <div class="cabecalho-cartao">
-    <span class="data-entrada">13 de Outubro de 2020</span>
-    <h2 class="titulo-entrada">O Maior Cajueiro do Mundo e o carinho dos avós</h2>
-  </div>
-  <div class="conteudo-expansivel">
-    <p class="texto-diario">O feriadão de Dia das Crianças já estava sendo aguardado há dias. Fomos com meus pais visitar o tal do maior cajueiro do mundo e levar a Helena à praia. O lugar era longe, tava muito quente, logo o espaço que fomos ficou cheio demais... Ao menos conseguimos levar Helena pra dentro do mar. Vê-la sentadinha no chão esperando a água do mar vir foi recompensador.</p>
-    <p class="texto-diario">Saímos da praia, fomos pra casa dos meus pais e lá tinha o famoso churrasco do senhor Raimundo, vulgo meu pai, foi um outro momento recompensador. Meus pais babam o quanto podem a neta, compram presentes, brincam, fazem de tudo.</p>
-  </div>
-</article>
-
-<!-- CARD: 16 de Novembro de 2020 -->
-<article class="cartao-sentimento sentimento-alegria" data-temp-1="#f7d046" data-temp-2="#62c5aa" data-temp-intensity="0.32" style="--temp-1:#f7d046;--temp-2:#62c5aa;--temp-intensity:0.32;">
-  <div class="cabecalho-cartao">
-    <span class="data-entrada">16 de Novembro de 2020</span>
-    <h2 class="titulo-entrada">O triciclo novo e o refúgio em Parnamirim</h2>
-  </div>
-  <div class="conteudo-expansivel">
-    <p class="texto-diario">A ida pra Parnamirim foi uma loucura, três ônibus, uma mochila se rasgando, guarda-chuva e Helena nas mãos. Deixei ela com minha mãe e fui cortar os cabelos... Passar o dia com meus pais é algo que me deixa tão mais tranquilo, descansado, parece que mal tenho responsabilidades quanto tô perto deles.</p>
-    <p class="texto-diario">Essa semana foi a semana no pipoco no cartão de crédito, compramos ventilador, árvore de natal, panelas, tinta e a cereja do bolo: compramos um triciclo muito moderno, bacana... Ver o sorriso, alegria de Helena não tem preço.</p>
-  </div>
-</article>
-
-<!-- CARD: 15 de Março de 2021 -->
-<article class="cartao-sentimento sentimento-tristeza-medo" data-temp-1="#3d82db" data-temp-2="#e54b4b" data-temp-intensity="0.36" style="--temp-1:#3d82db;--temp-2:#e54b4b;--temp-intensity:0.36;">
-  <div class="cabecalho-cartao">
-    <span class="data-entrada">15 de Março de 2021</span>
-    <h2 class="titulo-entrada">A infecção pelo Covid-19 e o medo de falhar</h2>
-  </div>
-  <div class="conteudo-expansivel">
-    <p class="texto-diario">Nas últimas semanas eu fui acometido pelo maldito vírus do Covid-19... Constantemente eu sentia o peso da ansiedade falando que tudo o que eu tinha feito havia sido inútil, o medo de contaminação foi multiplicado exponencialmente para com minha filha.</p>
-    <p class="texto-diario">Tossi tanto nesta noite, vi sangue junto à secreção. Depois fiquei pensando que o meu medo não era morrer, mas meu medo era de perder a oportunidade de ver minha família feliz, de ver minha filha crescer... Hoje eu vim pra uma consulta com psiquiatra a questionar-me se sou um bom pai, um bom marido, ou se estou preso nas minhas inseguranças.</p>
-  </div>
-</article>
-
-<!-- CARD: 20 de Maio de 2022 -->
-<article class="cartao-sentimento sentimento-alegria-acolhimento" data-temp-1="#f7d046" data-temp-2="#62c5aa" data-temp-intensity="0.34" style="--temp-1:#f7d046;--temp-2:#62c5aa;--temp-intensity:0.34;">
-  <div class="cabecalho-cartao">
-    <span class="data-entrada">20 de Maio de 2022</span>
-    <h2 class="titulo-entrada">Bricolage, gambiarras e a paz das plantas</h2>
-  </div>
-  <div class="conteudo-expansivel">
-    <p class="texto-diario">Escrevi no Twitter agora a pouco que hoje eu percebi o quanto gosto de realizar gambiarras e que sou bem criativo... Ontem eu fiz um novo comedouro para o meu gato Belchior com um balde de Mop velho e transformei quadros pequenininhos em ímãs de geladeira.</p>
-    <p class="texto-diario">Além das gambiarras, o que me deixa bem feliz também é lidar com jardinagem. Mexi em praticamente todas as plantas da casa... Pôr a mão na massa, ver o resultado do teu empenho, é gratificante de tantas maneiras.</p>
-  </div>
-</article>
-  
-<!-- CARD: 21 de Junho de 2023 -->
-<article class="cartao-sentimento sentimento-tristeza-medo" data-temp-1="#3d82db" data-temp-2="#ff8a3d" data-temp-intensity="0.34" style="--temp-1:#3d82db;--temp-2:#ff8a3d;--temp-intensity:0.34;">
-<div class="cabecalho-cartao">
-<span class="data-entrada">21 de Junho de 2023</span>
-<h2 class="titulo-entrada">A cabeça é ruim, mas o coração é bom</h2>
-</div>
-<div class="conteudo-expansivel">
-<p class="texto-diario">Acordei de um cochilo, pensando que tô errado em me deixar esmorecer novamente, mesmo com a ciência de que é algo que não consigo controlar 100%. Tudo bem, tudo vai se encaixar de novo, coisas boas estão vindo, não posso me perder enquanto mal me achei.</p>
-<p class="texto-diario">Essas últimas semanas foram diferentes, tipo, baixei um app de relacionamentos, e sabe como é, né? Introvertido como eu sou, conhecer pessoas novas (eu sei, é uma redundância) nunca foi o meu forte. Enfim, aí comecei a conhecer algumas pessoas, mesmo que virtualmente, e isso has sido desafiador, pois em algum momento é necessário falar sobre mim, falar sobre o que faço da vida e etc. Nunca foi simples me descrever antigamente, hoje em dia então... Deve ser por isso que adotei a frase "a cabeça é ruim, mas o coração é bom", não diz muito, mas significa bastante. Pelo menos é o que eu acho.</p>
-<p class="texto-diario">Em contrapartida, vez ou outra o passado vem me assombrar sobre coisas que eu não estou fazendo, e me apavoro com todas as incertezas novamente. Meio que fico desconfortável com "não tô trabalhando", "precisei voltar pra casa dos meus pais", "me separei por causa do desgaste e estresse do dia a dia", "luto diariamente contra a ansiedade & depressão".</p>
-<p class="texto-diario">Seguir adiante parece que necesariamente preciso dar um passo pra trás. O problema disso é que em alguns dias eu tropeço e caio. Não vou mentir, há uma coisa interessante no fato de conhecer pessoas, elas te elogiam, te colocam pra cima, te beijam e te fazem se sentir desejado novamente. E eu sei que não devemos esperar/depender de terceiros para se sentir amado, bem consigo, mas vai, sem hipocrisia, é sempre bom receber elogios, carinho e etc.</p>
-<p class="texto-diario">Concluo que estar ocioso tem me deixado ansioso. Preciso voltar a ter foco em pedalar, em ler meus livros, quem sabe até fazer desenhos pra Helena pintar.</p>
-</div>
-</article>
-
-<!-- CARD: 24 de Junho de 2023 -->
-<article class="cartao-sentimento sentimento-alegria-acolhimento" data-temp-1="#f7d046" data-temp-2="#62c5aa" data-temp-intensity="0.34" style="--temp-1:#f7d046;--temp-2:#62c5aa;--temp-intensity:0.34;">
-<div class="cabecalho-cartao">
-<span class="data-entrada">24 de Junho de 2023</span>
-<h2 class="titulo-entrada">A gente se acostuma muito rápido com o que é bom</h2>
-</div>
-<div class="conteudo-expansivel">
-<p class="texto-diario">São quase 2h da manhã, acordei e fiquei me revirando na cama tentando voltar a dormir, sem sucesso diga-se de passagem. O sono me abandonou e a vontade de escrever se fez presente.</p>
-<p class="texto-diario">Dessa vez estou dividindo a cama com meus filhos, Helena e Belchior, dois folgados onde cada um que se comporta como uma estrela do mar, com braços e pernas abertas como se o espaço da cama de casal não tivesse limites. Principalmente se pensar em como eu fico encolhido pra não atrapalhar os dois. E quem me conhece sabe que não sou nenhum pouco pequeno.</p>
-<p class="texto-diario">Um pensamento de felicidade estava me contagiando durante a madrugada, fosse ele por saber que teria minha filha a semana inteira comigo, fosse pelas lembranças da noite anterior. Penso em como é meio bobo dizer, mas A GENTE SE ACOSTUMA MUITO RÁPIDO COM O QUE É BOM, com o que nos faz bem.</p>
-<p class="texto-diario">Um abraço, um beijo, uma conversa que oscila desde temas sensíveis tratados em sessões de terapia até bobagens, cotidiano, sabe como é né? Não o bastante, perceber também um sorriso no canto do rosto indicando que possivelmente está tudo bem e que estava sendo ou muitíssimo agradável. Sei lá!</p>
-<p class="texto-diario">A noite anterior havia um roteiro que eu não segui a risca, mas não foi de caso pensado, apenas deixei acontecer, me permiti agir naturally, seja invadindo a cozinha e assumindo o fogão, seja me aproximando e beijando, surpreendendo consideravelmente a moça cheirosa que me cativou, e agora quase 3h20 da manhã me percebo já sentido um pouco da sua ausência, da sua gargalhada ao ouvir minhas besteiras, ou acompanhar um filme com delay, de ficar apenas abraçadinho sentindo sua pele macia.</p>
-<p class="texto-diario">Há tempos que não me sentia confortável com outra pessoa assim.</p>
-</div>
-</article>
-
-<!-- CARD: 29 de Junho de 2023 -->
-<article class="cartao-sentimento sentimento-raiva-medo" data-temp-1="#3d82db" data-temp-2="#e54b4b" data-temp-intensity="0.34" style="--temp-1:#3d82db;--temp-2:#e54b4b;--temp-intensity:0.34;">
-<div class="cabecalho-cartao">
-<span class="data-entrada">29 de Junho de 2023</span>
-<h2 class="titulo-entrada">A vida, meus amigos, é uma caixinha de surpresas</h2>
-</div>
-<div class="conteudo-expansivel">
-<p class="texto-diario">Começo a escrever já com uma citação em mente que quero deixar em evidência: "a vida, meus amigos, é uma caixinha de surpresas", se você sacou a referência, ótimo, será mais fácil a compreensão, senão, por favor vá assistir a história de Josef Climber.</p>
-<p class="texto-diario">Com essa espetacular frase em mente, queria relembrar o quão envolvido eu estava com uma moça que conheci on-line, tivemos uma noite mega agradável, mas ela sumiu. Não atendia minhas ligações, ou não me respondia mais. Quando resolveu responder disse que minha "insistência" havia feito ela perder o interesse. Até onde eu sei, pra construir uma relação, independente do tipo, é necessário ter um pouco de comunicação, aprendi isso na marra, mas aprendi. Então a justificativa não fez muito sentido na minha cabeça e novamente eu tinha me decepcionado tentando seguir em frente.</p>
-<p class="texto-diario">Falei com uma amiga, perguntei o que eu tinha de errado, pois nada tava dando certo ou fazendo sentido. Ouvi que o problema não era eu, e que não deveria me cobrar pela ação dos outros. Difícil compreender ou assimilar isso com a ansiedade comendo o juízo, fazendo com que eu me sentisse não digno de me relacionar com alguém que tinha chamado tanto minha atenção.</p>
-<p class="texto-diario">Enfim, os apps de encontro não faziam mais parte do telefone, resolvi tentar de novo, embora o desgaste tenha feito com que eu achasse bobagem tentar de novo. Não podia estar mais errado... Sei lá que horas da noite do dia 28/06 apareceu uma moça que parecia interessante. Curti, recebi a notificação dela de volta. Match! A conversa começou devagar, não sabia o que dizer pra alguém com a camiseta de time de futebol.</p>
-<p class="texto-diario">Surpresa minha, ao falar do clima de chuva, Netflix e que só faltava alguém pra ficar agarradinho, ela concordou, e já perguntou se seria aqui ou lá na casa dela. Desenrolada demais! A conversa migrou pro WhatsApp, e aí meus amigos, o papo fluiu tão bem, tão natural que eu me esqueci completamente do porque eu estava triste. Não sou adepto de casualidades, e já fui chamado de emocionado uma vez, mas não precisei me segurar, foi tudo muito recíproco.</p>
-<p class="texto-diario">Conversamos até às 5h da manhã, por mensagens... Teve de tudo, o que não vem ao caso, e agora ansiamos pelo encontro, pra por em prática ao menos metade do que foi falado, tenha em mente que foram muitas horas de papo. Nem preciso dizer a respeito do meu sorriso bobo enquanto escrevo, né?</p>
-<p class="texto-diario">Foi um achado fantástico, quero muito encontrá-la, o coração chega a errar o compasso. Fantástico também foi uma coisa que ela mencionou hoje de tarde, que por minha causa ela havia voltado a escrever, e o simbolismo por trás desse gesto, fez com que eu me sentisse ainda mais encantado. Eu hein, nunca tinha me sentido assim.</p>
-<p class="texto-diario" style="color:#c0392b;font-weight:bold;text-indent:0">Atualização: Deu ruim, era estelionatária, com direito a processo e tudo. #CILADA</p>
-</div>
-</article>
-
-<!-- CARD: 1 de Agosto de 2023 -->
-<article class="cartao-sentimento sentimento-tristeza-medo" data-temp-1="#f7d046" data-temp-2="#ff8a3d" data-temp-intensity="0.28" style="--temp-1:#f7d046;--temp-2:#ff8a3d;--temp-intensity:0.28;">
-<div class="cabecalho-cartao">
-<span class="data-entrada">1 de Agosto de 2023</span>
-<h2 class="titulo-entrada">Novo emprego e os recomeços de Spy x Family</h2>
-</div>
-<div class="conteudo-expansivel">
-<p class="texto-diario">Queria anunciar que depois de 03 longos meses desempregado, hoje eu consegui assinar os documentos de contrato de trabalho para uma empresa da qual eu nunca havia conseguido entrar. Finalmente! Foram várias etapas, exames, entrevistas, meu Deus, a todo momento eu achava que não ia conseguir, mas consegui. Preciso apenas me adaptar novamente a rotina de um lugar grande e que provavelmente me trará inúmeras cobranças. E dessa vez sem plano de saúde. Misericórdia senhor...</p>
-<p class="texto-diario">É isso, outro dia respondi com lágrimas no meu rosto que o ato de cometer suicídio não era covardia nem era coragem, mas sim desespero, a angústia de não ter a resposta ou solução pras coisas que deixaram deprimidos a esse ponto. Mas a minha meta de vida é ver minha filha crescer, ver minha filha bem, saudável. Se eu me entregasse ao desespero, não teria essa oportunidade. Porém ouvi que estava sendo muito rígido com ela, e nem preciso dizer o quanto isso me deprimiu.</p>
-<p class="texto-diario">Mas se precisar exemplificar, bom, tenta imaginar um cara com das minhas proporções andando pelo shopping depois de resolver umas coisas, com as lágrimas escorrendo só de pensar o quanto seria legal se meu pacotinho estivesse passeando ali comigo. Do quanto ela ia gostar de ver tal roupa, tal brinquedo... O coração apertou tanto, tanto que pedi em nome de tudo o que fosse sagrado pra que a mãe de Helena desse um abraço nela por mim.</p>
-<p class="texto-diario">Não quero e nem vou deixar a depressão me vencer, mas têm dias que é bem difícil. Aí vou ver desenho no meu tempo livre, algo que era pra me distrair, algo que seja leve e que não me faça pensar nos meus problemas, mas o que eu achei no lugar? Um anime muito bonitinho chamado Spy x Family, tipo, é a história de um espião chamado Twilight que de uma hora pra outra precisa formar uma família e enfrentar os desafios de ser espião e de ser responsável por uma filha e esposa sem revelar sua identidade secreta.</p>
-<p class="texto-diario">Olha as ideias, ele tem a missão de se aproximar de um vilão estranho e evitar uma guerra, mas esse cara não sai de casa, a não ser pra ir na escola do filho e a agência de espionagem diz que o Twilight, que é o melhor espião da companhia, é o único que consegue realizar tal missão. Mas o que é torna o desenho engraçado é que ele precisa adotar uma criança, construir uma família, para poder entrar numa escola super renomada e tentar proximidade com o filho do tal vilão.</p>
-<p class="texto-diario">Assim sendo, ele vai até um orfanato, lá o cuidador do lugar, visivelmente bêbado, empurra-o para uma menina que aparentemente já havia sido rejeitada várias vezes, mas o mais engraçado até então, é que a menininha parece ter poderes, ela lê os pensamentos dos outros, mas obviamente não conta pra ninguém. Bom, ele diz se chamar Loid Forger e que é um psiquiatra, e que queria ser pai, Anya Forger, a menina recém adotada e que já havia lido seus pensamentos, viu que era tudo mentirinha e descobriu desde o início que o novo pai é na verdade um espião. O anime é engraçado demais, depois aparece uma moça que precisa achar um namorado graças às leis estranhas da cidade, e acaba conhecendo o Loid, mas essa moça também esconde umas coisas, ela é uma assassina profissional, e claro, não conta pra ninguém, embora a Anya tenha descoberto logo de cara.</p>
-<p class="texto-diario">Tudo muito bom, muito bonitinho, mas aí que vem o plot twist do desenho, tem umas coisas sobre como cuidar e educar uma criança, cuidar de uma lar, se relacionar com a outra pessoa que ele escolheu pra ser sua companhia, e poxa têm umas coisas que só quem é pai de verdade pode saber o que é, e eu bobo que sou, já chorei horrores quando a Anya se sente querida por um pai e por uma mãe, coisa que ela com 06 anos sempre quis, imagina como é pra uma criança querer se sentir segura e protegida por uma família que mostre real interesse em ficar com ela, em querer ensinar a viver e sobre as coisas da escola e por mais que tudo seja apenas uma relação de mentirinha, ele acaba de achar sua família. Eu ainda nem cheguei na metade do desenho, nem sei o que vai acontecer. Mas a vontade de abraçar a minha filha é enorme, a vontade de dizer pra ela que ela é amada imensamente embora as circunstâncias, dizer que ela vai poder contar comigo pra sempre cresce a cada cena sobre a construção dos personagens como família.</p>
-</div>
-</article>
-
-<!-- CARD: 5 de Agosto de 2023 -->
-<article class="cartao-sentimento sentimento-alegria-acolhimento" data-temp-1="#f7d046" data-temp-2="#62c5aa" data-temp-intensity="0.32" style="--temp-1:#f7d046;--temp-2:#62c5aa;--temp-intensity:0.32;">
-<div class="cabecalho-cartao">
-<span class="data-entrada">5 de Agosto de 2023</span>
-<h2 class="titulo-entrada">Ser feliz comigo mesmo e fazer somente o que quero</h2>
-</div>
-<div class="conteudo-expansivel">
-<p class="texto-diario">Primeiro final de semana no trabalho, até aqui tá indo tudo muito fácil, a teoria costuma ser sempre assim. Nos dois primeiros dias eu não estava conseguindo me alimentar bem o bastante e ficava um pouco mal, agora que trago almoço, tô bien de boa, comer em 20 min é que não é. Ontem assim que saí do trabalho fui correndo pra casa em Parnamirim, banho e sai correndo pra buscar a gordinha, contudo eu não esperava os bloqueios no caminho, quase não consigo chegar na hora que disse que chegaria. Graças a Deus deu tudo certo.</p>
-<p class="texto-diario">Hoje pela manhã precisei sair e a bonita ficou dormindo, assim como o pai, ela não consegue ficar enrolada por muito tempo, não importa quantas vezes eu a cubra com o lençol. Confesso que achei ruim não me despedir adequadamente.</p>
-<p class="texto-diario">Dentro do ônibus sendo sacudido pra lá e pra cá, me veio na lembrança a "dinâmica" de apresentação que ocorreu aqui na empresa ontem. Tínhamos que nos apresentar e responder umas das 03 questões que nos foi proposta. A maioria da galera depois de dizer o que já tinha feito na vida, disseram que sonhavam com coisas como: estabilidade financeira, casa, carro, isso e aquilo. Quando chegou minha vez, procurei ser o mais sincero possível, e claro, ter todas essas coisas de novo seriam ótimas, mas não quero mais me basear minha vida em coisas que posso perder de novo. A única experiência válida foi a de ser pai, mas nada disso eu comentei, falei apenas que queria me encher de tatuagem e ser feliz comigo mesmo.</p>
-<p class="texto-diario">A galera riu, mas duvido muito que tenham entendido o contexto. Ser feliz comigo mesmo e fazer somente as coisas que eu quero, não ter medo de ser quem sou.</p>
-</div>
-</article>
-
-<!-- CARD: 17 de Agosto de 2023 -->
-<article class="cartao-sentimento sentimento-raiva-medo" data-temp-1="#e54b4b" data-temp-2="#b070d6" data-temp-intensity="0.30" style="--temp-1:#e54b4b;--temp-2:#b070d6;--temp-intensity:0.30;">
-<div class="cabecalho-cartao">
-<span class="data-entrada">17 de Agosto de 2023</span>
-<h2 class="titulo-entrada">Cada escolha tem uma consequência</h2>
-</div>
-<div class="conteudo-expansivel">
-<p class="texto-diario">Cada escolha tem uma consequência, dias atrás eu precisei tanto de uma consulta e ela foi sumariamente cancelada sem previsão, me atrapalhou muito essa decisão, tendo em vista que não fui mais tentar buscar ajuda. Comecei o emprego, tem dias mais tranquilos que outros pra realizar as atividades e aprender sobre o produto e etc, mas a parte negativa é não ter acesso ao plano de saúde, isso nem faz sentido. Mesmo assim sigo na esperança de vir a ser alguém...</p>
-<p class="texto-diario">Sabe como é, alguém que se mantém, alguém que dá o mínimo para a filha, que ajuda financeiramente os pais, não o inverso. Alguém que consiga alcançar uma profissão melhor mesmo que seja dentro da atual empresa. Enfim, do nada eu recebo uma ligação me chamando pra um encaixe de última hora pra fazer com um médico que não faço ideia se quem seja, médico esse que já havia sido cancelado pelo próprio local e agora que estou ligado a um emprego não quis sair ainda e que estou na experiência.</p>
-<p class="texto-diario">Já não me basta dormir descaradamente na cara de uma moça mega chata, fazer cara feia pra umas situações que discordo um pouco, eu não posso me arriscar mais, não quero perder o emprego novamente.</p>
-</div>
-</article>
-
-<!-- CARD: 22 de Outubro de 2023 -->
-<article class="cartao-sentimento sentimento-tristeza-medo" data-temp-1="#e54b4b" data-temp-2="#3d82db" data-temp-intensity="0.34" style="--temp-1:#e54b4b;--temp-2:#3d82db;--temp-intensity:0.34;">
-<div class="cabecalho-cartao">
-<span class="data-entrada">22 de Outubro de 2023</span>
-<h2 class="titulo-entrada">Vender não é obrigatório, mas a oferta é</h2>
-</div>
-<div class="conteudo-expansivel">
-<p class="texto-diario">Não era o que esperava pra agora, digo, até sabia que não ter muito futuro pra lá dentro, foi muito fácil pegar ranço das coisas de lá, não só pela cobrança, mas como algumas coisas que diariamente geravam descontentamentos. Eu sabia que sairia, não imaginei ser o primeiro, um monte de gente descontente exatamente sobre tudo, houve até quem pediu pra sair e não conseguiu, enfim.</p>
-<p class="texto-diario">Quase em todo os feedbacks eu ouvia "vender não é obrigatório, mas a oferta é", mentira! Era preciso oferecer assistências e seguros, parcelamentos e empréstimo, obrigatoriamente era preciso marcar em campanhas o que ofereceu, se cliente aceitou ou não e a venda só acontecia, em tese, depois de ser o chato que insiste várias e várias vezes até quem está do outro lado da linha cedesse, ou desligasse na cara de quem tá se humilhando.</p>
-<p class="texto-diario">Dar bom dia e receber, "tô aqui a 30min espero que você tenha capacidade de me ajudar", "é um desrespeito", "sou cliente há anos, sempre foi assim", "não aceito isso", "fui na loja e agora tá cobrando um monte de seguro", "quero cancelar isso"... Era assim o dia inteiro.</p>
-<p class="texto-diario">Resolver problemas, nunca me foi um problema, sempre tive a capacidade de entender e analisar a situação de modo muito rápido, mas nunca, ou quase nunca consegui converter um contato em vendas porque na minha cabeça não fazia sentido. Parcelamentos e empréstimos eram as exceções, mas não eram tão frequentes. E mesmo assim, haviam tantas marcações sobre qualquer coisa, montar um protocolo em si já era contraprodutivo, nem todo mundo sabia como montar aquilo, imagina com agilidade, imagina tendo que marcar e fazer tudo ao pé da letra... A maioria dessa outras marcações, quase nunca fiz.</p>
-</div>
-</article>
-
-<!-- CARD: 10 de Novembro de 2023 -->
-<article class="cartao-sentimento sentimento-tristeza-medo" data-temp-1="#ff8a3d" data-temp-2="#b070d6" data-temp-intensity="0.30" style="--temp-1:#ff8a3d;--temp-2:#b070d6;--temp-intensity:0.30;">
-<div class="cabecalho-cartao">
-<span class="data-entrada">10 de Novembro de 2023</span>
-<h2 class="titulo-entrada">Planos indo por água abaixo e a ansiedade de volta</h2>
-</div>
-<div class="conteudo-expansivel">
-<p class="texto-diario">Eu tenho me sentido assustado nesses últimos dias, provavelmente por que as coisas que gosto não tão saindo conforme meu desejo, meus planejamentos estão sempre indo por água abaixo, talvez seja somente a ansiedade se manifestando de novo, e de novo e de novo. Já percebi uma leve incapacidade de fazer minhas atividades físicas desde que saí do meu último emprego. Não estava conseguindo pedalar antes por cansaço físico e mental e agora por estar deprimido outra vez não tenho tido forças pra subir na bike e pedalar Parnamirim a fora, sem falar no sol escaldante que desanima qualquer ser humano.</p>
-<p class="texto-diario">Os planos de comprar um colchão novo pra minha cama, meu guarda roupas e até mesmo a bicicleta de Helena entraram novamente em hiato, talvez não por muito tempo, pois consegui passar numa entrevista de emprego da Teleperformance. De volta onde tudo começou? Em partes sim, anos atrás eu precisei vir até aqui e fiquei por horas sem nem saber ao certo o que aconteceria. Dessa vez, tudo foi online, e por eu ter cometido um erro, minha nossa senhora, tive uma semana de gatilho toda vez que entrava no site e o erro não tinha sido dado baixa. Mas uma coisa é certa, se Helena disser que quer a bicicleta, como eu acho que quer, eu vou meter o louco e comprar.</p>
-<p class="texto-diario">Do dia pra noite recebi e-mail e SMS falando da aprovação do trabalho e que já deveria começar no dia seguinte. O horário de treinamento é das 15h às 21h20 e eu entrei em parafuso pra saber com que eu ia buscar minha filha nesse horário, ninguém da minha família tem interesse de atravessar Natal inteira pra ir buscar ela por mim, eu comentei isso com Ana Luisa, apenas eu tenho coragem de atravessar o RN inteiro pra poder ficar com Helena. Aí nessa confusão de horário, do que e como eu iria fazer, recebi inúmeras vezes mensagens da mãe de Helena dizendo que a menina quer muito ir num aniversário que vai ter piscina e não sei que mais lá. Dada a insistência, vi que ia dar confusão e não preciso disso na minha vida. Tentarei vê-la por telefone amanhã e a pego no meio da semana. Este final de semana não terei minha filha comigo. E só isso já me causou tanta agonia que posso jurar ter visto umas coisas tremerem aqui no local de trabalho.</p>
-<p class="texto-diario">Assim que tive a resposta de aprovação e do inicio da atividade me veio vários pensamentos da época que comecei na TP anos atrás...</p>
-</div>
-</article>
-
-<!-- CARD: 15 de Abril de 2024 -->
-<article class="cartao-sentimento sentimento-alegria" data-temp-1="#f7d046" data-temp-2="#3d82db" data-temp-intensity="0.32" style="--temp-1:#f7d046;--temp-2:#3d82db;--temp-intensity:0.32;">
-<div class="cabecalho-cartao">
-<span class="data-entrada">15 de Abril de 2024</span>
-<h2 class="titulo-entrada">Quiero darte un beso, perder contigo mi tiempo</h2>
-</div>
-<div class="conteudo-expansivel">
-<blockquote>"Quero te dá um beijo, passar meu tempo contigo, guardar teus segredos, ... te abraçar"</blockquote>
-<p class="texto-diario">Trechos de uma música em espanhol, que consegui captar/traduzir algumas palavras e, poxa, como eu queria poder fazer com que esses trechos se tomesem em vivências corriqueiras. Talvez, repito, talvez já tenha cativado um pouquinho...</p>
-<p class="texto-diario">Em algumas de suas falas, ela demonstra vontade de planejar um futuro próximo. Na última vez, na chuva, perguntou se era o que queria, óbvio que era. Só preciso não me deixar desmoronar.</p>
-</div>
-</article>
-
-<!-- CARD: 1 de Agosto de 2026 -->
-<article class="cartao-sentimento sentimento-tristeza-medo" data-temp-1="#3d82db" data-temp-2="#b070d6" data-temp-intensity="0.35" style="--temp-1:#3d82db;--temp-2:#b070d6;--temp-intensity:0.35;">
-<div class="cabecalho-cartao">
-<span class="data-entrada">1 de Agosto de 2026</span>
-<h2 class="titulo-entrada">A dor de ficar longe e a busca pelo equilíbrio</h2>
-</div>
-<div class="conteudo-expansivel">
-<p class="texto-diario">Deixa eu me apresentar direito, eu sou Robson, tenho 35 anos e trabalho como auxiliar administrativo num escritório de leilões. Da outra vez que eu vim aqui eu estava tão sobrecarregado, tão emocionalmente abalado que há algumas coisas que acho que não consegui explicar o que que tava acontecendo. Eu havia sido diagnosticado anteriormente com a questão do CID f41.2 que é a ansiedade e depressão, e isso veio num momento bem específico da minha vida foi quando me tornei pai, quando saí de casa, um relacionamento que não era o que parecia, o lance da pandemia, pessoas próximas morrendo, eu mesmo adoeci..</p>
-<p class="texto-diario">Foram muitas brigas, as diferenças se sobressaíram, algumas dívidas viraram o epicentro dos transtornos, call center.. Desemprego, contas, mais brigas. Foi um fim turbulento, embora libertador, em partes. A maior dor da minha vida foi ficar longe da minha filha, foi ouvir dela a pergunta do "porque você não mora mais aqui?", isso ecoa até hoje na minha cabeça. Não foi uma decisão fácil, mas será que ela estaria feliz em meio às brigas? É isso que penso quando os sentimentos negativos tentam me derrubar.</p>
-<p class="texto-diario">No decorrer dos anos, me descuidei por completo numa mistura de culpa e pena de mim mesmo. Tentei às vezes me apegar a alguém, mas não era respondido, quando era, me fazia lembrar das coisas que me fizeram terminar o relacionamento anterior. Tenho vivido no automático, sem muitas alegrias e surpresas, mas vejo que coisas como raiva, tristeza, cansaço estavam sempre me segurando. Atrapalhando o meu convívio com minha filha. Complicando ainda mais minha relação com minha mãe.</p>
-<p class="texto-diario">Trabalho tanto e passo o dia todo em função disso que ao tentar fazer outras coisas, me senti sem nenhum tipo de energia pra continuar. Tentei nas férias acordar cedinho e ir pedalar, ainda me imagino como ciclista, mas ao retomar ao trabalho simplesmente não consegui mais manter pois logo depois das 15h eu simplesmente cochilava independente do que eu estivesse fazendo. Isso ainda não mudou muito, mas é como se eu não tivesse mais energia alguma pra retomar. Depois que comecei a medicação novamente. Muitos enjôos apareceram. Inúmeros pesadelos, muita sede.. consequentemente muito xixi.</p>
-<p class="texto-diario">Senti que algumas coisas relacionadas ao mau humor foram quase que apagadas em muitos momentos. Nunca ouvi vozes, mas a sensação foi de estar em silêncio.</p>
-<p class="texto-diario">A medicação não faz milagres, trabalho num lugar que não dá pra saber como vou começar terminar o dia, há muitos imprevistos e às vezes eu não sei e nem soube lidar com algumas situações. Resultado disso, senti por dias uma queimação no esôfago, boca do estômago, sei lá. Achei que fosse uma nova doença. Mas foi só passar alguns eventos que a dor desapareceu.</p>
-<p class="texto-diario">Não há só problemas nessa minha vida, achei uma moça fantástica e que se dispôs a me ouvir e eu abri meu coração. Estamos há dois meses juntos. E pela primeira vez consigo pensar em um futuro onde eu não esteja sozinho (mesmo tendo minha filha aos finais de semana). Agora mais do que nunca quero estar bem pra ver minha menina crescer e ter um relacionamento que não me faça querer desistir de viver.</p>
-</div>
-</article>
-
-<!-- CARD: 5 de Setembro de 2026 -->
-<article class="cartao-sentimento sentimento-alegria" data-temp-1="#f7d046" data-temp-2="#b070d6" data-temp-intensity="0.32" style="--temp-1:#f7d046;--temp-2:#b070d6;--temp-intensity:0.32;">
-<div class="cabecalho-cartao">
-<span class="data-entrada">5 de Setembro de 2026</span>
-<h2 class="titulo-entrada">Memórias do início de setembro</h2>
-</div>
-<div class="conteudo-expansivel">
-
-</div>
-</article>
-
-<!-- CARD: 5 de Setembro de 2026 (foto 2) -->
-<article class="cartao-sentimento sentimento-alegria-acolhimento" data-temp-1="#f7d046" data-temp-2="#62c5aa" data-temp-intensity="0.32" style="--temp-1:#f7d046;--temp-2:#62c5aa;--temp-intensity:0.32;">
-<div class="cabecalho-cartao">
-<span class="data-entrada">5 de Setembro de 2026</span>
-<h2 class="titulo-entrada">Outro momento especial</h2>
-</div>
-<div class="conteudo-expansivel">
-
-</div>
-</article>
-
-<!-- CARD: 6 de Setembro de 2026 -->
-<article class="cartao-sentimento sentimento-tristeza-medo" data-temp-1="#3d82db" data-temp-2="#b070d6" data-temp-intensity="0.35" style="--temp-1:#3d82db;--temp-2:#b070d6;--temp-intensity:0.35;">
-<div class="cabecalho-cartao">
-<span class="data-entrada">6 de Setembro de 2026</span>
-<h2 class="titulo-entrada">Reflexão do dia</h2>
-</div>
-<div class="conteudo-expansivel">
-
-</div>
-</article>
-
-<!-- CARD: 11 de Setembro de 2026 -->
-<article class="cartao-sentimento sentimento-alegria-tristeza" data-temp-1="#f7d046" data-temp-2="#3d82db" data-temp-intensity="0.35" style="--temp-1:#f7d046;--temp-2:#3d82db;--temp-intensity:0.35;">
-<div class="cabecalho-cartao">
-<span class="data-entrada">11 de Setembro de 2026</span>
-<h2 class="titulo-entrada">Momentos que marcam</h2>
-</div>
-<div class="conteudo-expansivel">
-
-</div>
-</article>
-
-<!-- CARD: 11 de Setembro de 2026 (foto 2) -->
-<article class="cartao-sentimento sentimento-alegria-acolhimento" data-temp-1="#f7d046" data-temp-2="#62c5aa" data-temp-intensity="0.32" style="--temp-1:#f7d046;--temp-2:#62c5aa;--temp-intensity:0.32;">
-<div class="cabecalho-cartao">
-<span class="data-entrada">11 de Setembro de 2026</span>
-<h2 class="titulo-entrada">Continuação do dia</h2>
-</div>
-<div class="conteudo-expansivel">
-
-</div>
-</article>
-
-<!-- CARD: 12 de Setembro de 2026 -->
-<article class="cartao-sentimento sentimento-alegria" data-temp-1="#f7d046" data-temp-2="#62c5aa" data-temp-intensity="0.32" style="--temp-1:#f7d046;--temp-2:#62c5aa;--temp-intensity:0.32;">
-<div class="cabecalho-cartao">
-<span class="data-entrada">12 de Setembro de 2026</span>
-<h2 class="titulo-entrada">Beleza de um novo dia</h2>
-</div>
-<div class="conteudo-expansivel">
-
-</div>
-</article>
-
-<!-- CARD: 19 de Setembro de 2026 -->
-<article class="cartao-sentimento sentimento-alegria-acolhimento" data-temp-1="#f7d046" data-temp-2="#62c5aa" data-temp-intensity="0.32" style="--temp-1:#f7d046;--temp-2:#62c5aa;--temp-intensity:0.32;">
-<div class="cabecalho-cartao">
-<span class="data-entrada">19 de Setembro de 2026</span>
-<h2 class="titulo-entrada">A presença da minha filha ilumina tudo</h2>
-</div>
-<div class="conteudo-expansivel">
-<p class="texto-diario">Hoje foi um daqueles dias em que a presença da minha filha ilumina tudo ao redor. Olhar para a Helena me faz perceber o quanto o tempo está a passar rápido e o quanto cada momento partilhado com ela se torna o verdadeiro sentido de tudo o que faço. Brincámos, conversámos sobre as coisas dela da escola, e ver aquele sorriso genuíno renova qualquer energia esgotada pela rotina da semana. É nela que encontro a força mais pura para continuar a caminhar e a construir um futuro melhor.</p>
-
-</div>
-</article>
-
-<!-- CARD: 20 de Setembro de 2026 -->
-<article class="cartao-sentimento sentimento-alegria" data-temp-1="#f7d046" data-temp-2="#b070d6" data-temp-intensity="0.32" style="--temp-1:#f7d046;--temp-2:#b070d6;--temp-intensity:0.32;">
-<div class="cabecalho-cartao">
-<span class="data-entrada">20 de Setembro de 2026</span>
-<h2 class="titulo-entrada">O equilíbrio e a leveza ao lado da Glênia</h2>
-</div>
-<div class="conteudo-expansivel">
-<p class="texto-diario">Passar o dia com a Glênia tem sido a confirmação mais bonita de que o equilíbrio e a leveza finalmente encontraram o seu lugar na minha vida. Conversámos sobre tudo, desde os assuntos mais profundos e desafiantes até aquelas bobagens que só a gente entende, rimos até não poder mais dentro do carro e percebi, mais uma vez, o quão natural e segura é a nossa sintonia. É incrível como a vida nos dá voltas inesperadas para nos colocar exatamente onde merecemos estar.</p>
-
-</div>
-</article>
-
-<!-- CARD: 22 de Setembro de 2026 -->
-<article class="cartao-sentimento sentimento-alegria-tristeza" data-temp-1="#f7d046" data-temp-2="#3d82db" data-temp-intensity="0.35" style="--temp-1:#f7d046;--temp-2:#3d82db;--temp-intensity:0.35;">
-<div class="cabecalho-cartao">
-<span class="data-entrada">22 de Setembro de 2026</span>
-<h2 class="titulo-entrada">Quase quatro meses de namoro e cumplicidade</h2>
-</div>
-<div class="conteudo-expansivel">
-<p class="texto-diario">Pertinho de fazer quatro meses de namoro, e eu pensando que se eu for olhar em retrospecto, consigo claramente perceber o quão bem esse novo relacionamento me tem feito. Um exemplo fortíssimo disso, enquanto eu pensava nas minhas palavras ela me envia um áudio me dando suporte pra seguir meus devaneios. A transcrição é algo do tipo:</p>
-<blockquote>"(...) então se é uma coisa que te atrai, eu tô aqui pra te apoiar e ajudar no que puder."</blockquote>
-<p class="texto-diario" style="text-align:center;text-indent:0">Respondi em caixa alta: <span class="destaque-forte">"EU TE AMO"</span>.</p>
-<p class="texto-diario">Eu me apaixonei pela pessoa, pelo jeito, pela risada, pelo cheiro, pelas histórias... É surpreendente como nos encaixamos. Mais de uma vez em nossas conversas dentro do carro, ficou nítido que "tínhamos que passar pelo que passamos pra nós encontrar", tem quem chame de destino, não sei como chamar, sei que tô gostando.</p>
-<p class="texto-diario">Por falar em conversas, com ela me sinto seguro suficiente pra falar sobre coisas que antes eu só escrevia e não mostrava pra ninguém. Me senti muitas vezes vulnerável diante dela, e por sua vez, soube me acolher, soube fazer eu não me sentir menos ou pior por ter vivido determinadas situações.</p>
-<p class="texto-diario">A gente transita entre assuntos complicadíssimos e difíceis de lidar até um monte de bobagens da 5ª série. Nesses quase quatro meses, eu ainda descubro novidades sobre ela a cada história. Emocionado que sou já pensei que seria uma boa ideia juntar os panos de bunda, dessa vez, sou eu que quero, não tô sendo conduzido/impelido a fazer. Mas cada coisa no seu tempo. Sei que isso vai acontecer em breve.</p>
-<p class="texto-diario">Levou um tempo, mas acho que encontrei o equilíbrio que nas outras tentativas de relacionamento não tinha. Dessa vez me sinto desejado na medida que desejo, me sinto amado na medida que amo, e a certeza de querer fazer dar certo.</p>
-</div>
-</article>
-
-<!-- CARD: 1 de Outubro de 2026 -->
-<article class="cartao-sentimento sentimento-alegria" data-temp-1="#f7d046" data-temp-2="#b070d6" data-temp-intensity="0.32" style="--temp-1:#f7d046;--temp-2:#b070d6;--temp-intensity:0.32;">
-  <div class="cabecalho-cartao">
-    <span class="data-entrada">1 de Outubro de 2026</span>
-    <h2 class="titulo-entrada">Hoje ficou guardado em quatro imagens</h2>
-  </div>
-  <div class="conteudo-expansivel">
-    <p class="texto-diario">Hoje foi um daqueles dias que mereceu ser lembrado em fragmentos. Cada foto carrega um pedaço do que senti, do que vivi e do que ainda quero guardar com cuidado.</p>
-    
-  </div>
-</article>
-
+</article></div>
+</section>
+<section class="movimento" aria-labelledby="movimento-1">
+  <header class="movimento-cabecalho"><span class="movimento-numero">MOVIMENTO 02</span><h2 class="movimento-titulo" id="movimento-1">Uma vida começando de uma vez</h2></header>
+  <div class="movimento-cards" data-movement-cards="1"></div>
+</section>
+<section class="movimento" aria-labelledby="movimento-2">
+  <header class="movimento-cabecalho"><span class="movimento-numero">MOVIMENTO 03</span><h2 class="movimento-titulo" id="movimento-2">Quando as mudanças pesam</h2></header>
+  <div class="movimento-cards" data-movement-cards="2"></div>
+</section>
+<section class="movimento" aria-labelledby="movimento-3">
+  <header class="movimento-cabecalho"><span class="movimento-numero">MOVIMENTO 04</span><h2 class="movimento-titulo" id="movimento-3">Aprender a olhar para dentro</h2></header>
+  <div class="movimento-cards" data-movement-cards="3"></div>
+</section>
+<section class="movimento" aria-labelledby="movimento-4">
+  <header class="movimento-cabecalho"><span class="movimento-numero">MOVIMENTO 05</span><h2 class="movimento-titulo" id="movimento-4">Entre perdas e reconstruções</h2></header>
+  <div class="movimento-cards" data-movement-cards="4"></div>
+</section>
+<section class="movimento" aria-labelledby="movimento-5">
+  <header class="movimento-cabecalho"><span class="movimento-numero">MOVIMENTO 06</span><h2 class="movimento-titulo" id="movimento-5">O que permanece e floresce</h2></header>
+  <div class="movimento-cards" data-movement-cards="5"></div>
+</section>
 </div>
 
 <script>
-document.addEventListener('click', function(e) {
-  const card = e.target.closest('.cartao-sentimento');
+(async function loadArchive() {
+  const status = document.getElementById("archive-status");
+  const parts = ["data/archive-01.json","data/archive-02.json","data/archive-03.json","data/archive-04.json","data/archive-05.json"];
+  try {
+    const payloads = await Promise.all(parts.map(async (path) => {
+      const response = await fetch(path);
+      if (!response.ok) throw new Error("Não foi possível carregar " + path);
+      return response.json();
+    }));
+    const entries = payloads.flatMap((part) => part.entries || []);
+    if (entries.length !== 98) throw new Error("O arquivo retornou " + entries.length + " registros; eram esperados 98.");
+    entries.sort((a, b) => {
+      const left = a.source_order == null ? Number.MAX_SAFE_INTEGER : Number(a.source_order);
+      const right = b.source_order == null ? Number.MAX_SAFE_INTEGER : Number(b.source_order);
+      return left - right;
+    });
+    for (const entry of entries) {
+      const target = document.querySelector('[data-movement-cards="' + Number(entry.movement_index) + '"]');
+      if (!target) continue;
+      const card = document.createElement("article");
+      card.className = "cartao-sentimento";
+      card.dataset.entryId = entry.id;
+      if (entry.source_order != null) card.dataset.sourceOrder = String(entry.source_order);
+      const header = document.createElement("div");
+      header.className = "cabecalho-cartao";
+      const date = document.createElement("span");
+      date.className = "data-entrada";
+      date.textContent = entry.entry_date || "Data não informada";
+      const title = document.createElement("h2");
+      title.className = "titulo-entrada";
+      title.textContent = entry.title || "Registro sem título";
+      header.append(date, title);
+      const body = document.createElement("div");
+      body.className = "conteudo-expansivel";
+      const template = document.createElement("template");
+      template.innerHTML = entry.body_html || "";
+      template.content.querySelectorAll("script,style,iframe,object,embed,img,video,audio,form,input,button").forEach((node) => node.remove());
+      template.content.querySelectorAll("*").forEach((node) => {
+        [...node.attributes].forEach((attribute) => {
+          const keep = attribute.name === "class" || (node.tagName === "A" && ["href","target","rel"].includes(attribute.name));
+          if (!keep) node.removeAttribute(attribute.name);
+        });
+        if (node.tagName === "A" && node.getAttribute("href") && /^(\s*javascript:|\s*data:|\s*vbscript:)/i.test(node.getAttribute("href"))) node.removeAttribute("href");
+      });
+      body.append(template.content);
+      card.append(header, body);
+      target.append(card);
+    }
+    status.textContent = "99 registros preservados em seis movimentos.";
+  } catch (error) {
+    status.textContent = "Não foi possível abrir o arquivo completo. " + (error instanceof Error ? error.message : "");
+    status.classList.add("archive-error");
+  }
+})();
+document.addEventListener("click", function(e) {
+  const card = e.target.closest(".cartao-sentimento");
   if (!card) return;
-  if (e.target.tagName === 'IMG' || e.target.closest('a')) return;
-  
-  if (card.classList.contains('is-open')) {
-    card.classList.remove('is-open');
+  if (e.target.tagName === "IMG" || e.target.closest("a")) return;
+  if (card.classList.contains("is-open")) {
+    card.classList.remove("is-open");
   } else {
-    document.querySelectorAll('.cartao-sentimento.is-open').forEach(c => c.classList.remove('is-open'));
-    card.classList.add('is-open');
-    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    document.querySelectorAll(".cartao-sentimento.is-open").forEach((c) => c.classList.remove("is-open"));
+    card.classList.add("is-open");
+    card.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 });
 </script>
