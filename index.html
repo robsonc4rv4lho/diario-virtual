@@ -540,6 +540,14 @@ body{padding:35px 14px 60px}h1{font-size:2.2rem;letter-spacing:2px}.manifesto{fo
 @media(max-width:900px){.movimento-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.movimento{margin:30px auto 42px}.movimento-cards{grid-template-columns:1fr;gap:14px}.movimento-cabecalho{margin-bottom:16px}.movimento-cards .cartao-sentimento{padding:20px 18px}}
 
+.archive-tools{max-width:1180px;margin:28px auto 12px;display:flex;align-items:center;gap:14px}
+.archive-tools label{color:#c8b8a0;font:600 .72rem/1.4 var(--fonte-sans);letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
+.archive-tools input{width:min(100%,520px);padding:12px 15px;border:1px solid rgba(196,154,104,.28);border-radius:9px;background:rgba(16,20,28,.78);color:#f0e8dc;font:400 .9rem/1.4 var(--fonte-sans);outline:none}
+.archive-tools input::placeholder{color:#7f858e}
+.archive-tools input:focus{border-color:#c49a68;box-shadow:0 0 0 3px rgba(196,154,104,.12)}
+.archive-status{min-height:1.2em}
+.movimento[hidden],.cartao-sentimento[hidden]{display:none!important}
+@media(max-width:560px){.archive-tools{align-items:stretch;flex-direction:column;gap:7px;margin-top:22px}.archive-tools input{width:100%}}
 </style>
 </head>
 <body>
@@ -557,6 +565,10 @@ body{padding:35px 14px 60px}h1{font-size:2.2rem;letter-spacing:2px}.manifesto{fo
 <div class="manifesto">"O diário não é um registo de dor, é um testamento de que continuaste a caminhar, a aprender e a encontrar a luz e a leveza pelo caminho."</div>
 </header>
 
+<div class="archive-tools">
+  <label for="archive-search">Buscar no arquivo</label>
+  <input id="archive-search" type="search" placeholder="Título, data ou palavra da lembrança" autocomplete="off">
+</div>
 <div id="archive-status" class="archive-status" role="status" aria-live="polite">Abrindo o arquivo histórico…</div>
 <div class="container-diario">
 <section class="movimento" aria-labelledby="movimento-0">
@@ -740,6 +752,16 @@ body{padding:35px 14px 60px}h1{font-size:2.2rem;letter-spacing:2px}.manifesto{fo
       target.append(card);
     }
     status.textContent = "99 registros preservados em seis movimentos.";
+    const search = document.getElementById("archive-search");
+    const normalize = (value) => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+    search.addEventListener("input", () => {
+      const term = normalize(search.value.trim());
+      document.querySelectorAll(".movimento").forEach((section) => {
+        const cards = [...section.querySelectorAll(".cartao-sentimento")];
+        cards.forEach((card) => { card.hidden = Boolean(term) && !normalize(card.textContent).includes(term); });
+        section.hidden = cards.every((card) => card.hidden);
+      });
+    });
   } catch (error) {
     status.textContent = "Não foi possível abrir o arquivo completo. " + (error instanceof Error ? error.message : "");
     status.classList.add("archive-error");
