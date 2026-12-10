@@ -556,6 +556,22 @@ body{padding:35px 14px 60px}h1{font-size:2.2rem;letter-spacing:2px}.manifesto{fo
   .cartao-sentimento:not(.is-open):hover .cabecalho-cartao { margin-bottom:24px; }
   .cartao-sentimento:not(.is-open):hover::after { content:"passe o cursor para ler"; }
 }
+
+/* Seletor de temas — experiência visual, sem alterar o conteúdo do arquivo */
+.theme-switch{max-width:1180px;margin:0 auto 22px;display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap}
+.theme-switch-label{color:#a99a86;font:600 .68rem/1.4 var(--fonte-sans);letter-spacing:1px;text-transform:uppercase;margin-right:4px}
+.theme-switch button{appearance:none;border:1px solid rgba(196,154,104,.28);border-radius:999px;padding:9px 14px;background:rgba(16,20,28,.78);color:#c8b8a0;font:600 .74rem/1.2 var(--fonte-sans);cursor:pointer;transition:all .2s ease}
+.theme-switch button[aria-pressed="true"]{background:rgba(196,154,104,.16);border-color:#c49a68;color:#f0e8dc}
+.theme-switch button:focus-visible{outline:2px solid #e6bd55;outline-offset:3px}
+body[data-theme="sentimentos"] .cartao-sentimento:not(.cartao-monografia)[data-emotion]{border:1px solid var(--emotion-color,#9aa6b2);box-shadow:0 12px 35px rgba(0,0,0,.45),inset 0 0 0 1px var(--emotion-secondary,transparent)}
+body[data-theme="sentimentos"] .cartao-sentimento:not(.cartao-monografia)[data-emotion]:hover{box-shadow:0 18px 42px rgba(0,0,0,.58),0 0 18px color-mix(in srgb,var(--emotion-color) 16%,transparent)}
+body[data-theme="sentimentos"] .cartao-sentimento:not(.cartao-monografia)[data-emotion].is-open{border-width:2px}
+body[data-theme="minimalista"] .cartao-sentimento:not(.cartao-monografia){background:linear-gradient(145deg,rgba(29,34,42,.98),rgba(20,24,30,.98));border:1px solid rgba(190,199,210,.22);box-shadow:0 8px 24px rgba(0,0,0,.32)}
+body[data-theme="minimalista"] .cartao-sentimento:not(.cartao-monografia):hover{border-color:rgba(210,218,228,.5);box-shadow:0 14px 30px rgba(0,0,0,.4)}
+body[data-theme="minimalista"] .movimento-cabecalho{border-bottom-color:rgba(190,199,210,.18)}
+body[data-theme="minimalista"] .movimento-numero{color:#aeb8c5}
+@media(max-width:560px){.theme-switch{justify-content:flex-start;margin-bottom:18px}.theme-switch-label{width:100%}.theme-switch button{flex:1;padding:10px 8px}}
+
 </style>
 </head>
 <body>
@@ -572,6 +588,14 @@ body{padding:35px 14px 60px}h1{font-size:2.2rem;letter-spacing:2px}.manifesto{fo
 <p class="subtitulo-arquivo">Um lugar para voltar, lembrar e continuar</p>
 <div class="manifesto">"O diário não é um registo de dor, é um testamento de que continuaste a caminhar, a aprender e a encontrar a luz e a leveza pelo caminho."</div>
 </header>
+
+
+<div class="theme-switch" role="group" aria-label="Escolher aparência do diário">
+  <span class="theme-switch-label">Aparência</span>
+  <button type="button" data-theme-choice="original" aria-pressed="true">Essência</button>
+  <button type="button" data-theme-choice="sentimentos" aria-pressed="false">Sentimentos</button>
+  <button type="button" data-theme-choice="minimalista" aria-pressed="false">Minimalista</button>
+</div>
 
 <div class="archive-tools">
   <label for="archive-search">Buscar no arquivo</label>
@@ -711,6 +735,38 @@ body{padding:35px 14px 60px}h1{font-size:2.2rem;letter-spacing:2px}.manifesto{fo
 </div>
 
 <script>
+
+(function setupThemes(){
+  const allowed = ["original","sentimentos","minimalista"];
+  const buttons = [...document.querySelectorAll("[data-theme-choice]")];
+  function applyTheme(theme){
+    const selected = allowed.includes(theme) ? theme : "original";
+    document.body.dataset.theme = selected;
+    buttons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.themeChoice === selected)));
+    try { localStorage.setItem("arquivo-vivo-theme", selected); } catch (_) {}
+  }
+  let saved = "original";
+  try { saved = localStorage.getItem("arquivo-vivo-theme") || "original"; } catch (_) {}
+  applyTheme(saved);
+  buttons.forEach((button) => button.addEventListener("click", () => applyTheme(button.dataset.themeChoice)));
+})();
+function classifyEntryEmotion(text){
+  const value = String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  const groups = [
+    ["alegria", "#e6bd55", ["alegr","feliz","riso","sorr","celebr","divert","leveza","gratidao","conquista"]],
+    ["saudade", "#7197c9", ["saudade","falta","ausencia","perdi","perda","lembranca","despedida","luto"]],
+    ["afeto", "#d58a9c", ["amor","carinho","familia","filha","mae","pai","abraco","cuidado","amizade"]],
+    ["ansiedade", "#ad8bd2", ["medo","ansied","preocup","insegur","duvida","incerteza","angust","pressao"]],
+    ["forca", "#7eae91", ["forca","coragem","recomec","super","resil","aprend","continu","esperanca","venci"]],
+    ["raiva", "#cf7771", ["raiva","revolt","injust","frustr","odio","irrit","conflito"]]
+  ];
+  const scores = groups.map(([name,color,words]) => ({name,color,score:words.reduce((sum,word)=>sum+(value.match(new RegExp(word,"g"))||[]).length,0)}));
+  scores.sort((a,b)=>b.score-a.score);
+  const primary = scores[0].score ? scores[0] : {name:"reflexao",color:"#9aa6b2"};
+  const secondary = scores[1] && scores[1].score ? scores[1].color : primary.color;
+  return {name:primary.name,primary:primary.color,secondary};
+}
+
 (async function loadArchive() {
   const status = document.getElementById("archive-status");
   const parts = ["data/archive-01.json","data/archive-02.json","data/archive-03.json","data/archive-04.json","data/archive-05.json"];
@@ -732,6 +788,10 @@ body{padding:35px 14px 60px}h1{font-size:2.2rem;letter-spacing:2px}.manifesto{fo
       if (!target) continue;
       const card = document.createElement("article");
       card.className = "cartao-sentimento";
+      const emotion = classifyEntryEmotion((entry.title || "") + " " + (entry.body_html || ""));
+      card.dataset.emotion = emotion.name;
+      card.style.setProperty("--emotion-color", emotion.primary);
+      card.style.setProperty("--emotion-secondary", emotion.secondary);
       card.dataset.entryId = entry.id;
       if (entry.source_order != null) card.dataset.sourceOrder = String(entry.source_order);
       const header = document.createElement("div");
