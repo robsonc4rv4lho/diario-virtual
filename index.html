@@ -548,6 +548,14 @@ body{padding:35px 14px 60px}h1{font-size:2.2rem;letter-spacing:2px}.manifesto{fo
 .archive-status{min-height:1.2em}
 .movimento[hidden],.cartao-sentimento[hidden]{display:none!important}
 @media(max-width:560px){.archive-tools{align-items:stretch;flex-direction:column;gap:7px;margin-top:22px}.archive-tools input{width:100%}}
+
+@media (hover:hover) and (pointer:fine) {
+  .movimento-cards .cartao-sentimento:not(.is-open):hover { grid-column:1/-1; z-index:5; min-height:0; }
+  .cartao-sentimento:not(.is-open):hover .conteudo-expansivel,
+  .cartao-sentimento:not(.is-open):hover .bloco-visual { display:block; }
+  .cartao-sentimento:not(.is-open):hover .cabecalho-cartao { margin-bottom:24px; }
+  .cartao-sentimento:not(.is-open):hover::after { content:"passe o cursor para ler"; }
+}
 </style>
 </head>
 <body>
@@ -768,6 +776,7 @@ body{padding:35px 14px 60px}h1{font-size:2.2rem;letter-spacing:2px}.manifesto{fo
   }
 })();
 document.addEventListener("click", function(e) {
+  if (window.matchMedia("(hover:hover) and (pointer:fine)").matches) return;
   const card = e.target.closest(".cartao-sentimento");
   if (!card) return;
   if (e.target.tagName === "IMG" || e.target.closest("a")) return;
