@@ -110,7 +110,7 @@ export default function App() {
 
   const filteredEntries = useMemo(() => {
     const normalize = (value: string) =>
-      value.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+      value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     const term = normalize(search.trim());
 
     return entries.filter((entry) => (
