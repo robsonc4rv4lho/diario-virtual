@@ -552,3 +552,5 @@ body{padding:35px 14px 60px}h1{font-size:2.2rem;letter-spacing:2px}.manifesto{fo
 }
 
 .card-toggle{display:flex;width:100%;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;background:transparent;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}.cartao-sentimento:not(.is-open) .conteudo-expansivel{display:none}.cartao-sentimento.is-open .conteudo-expansivel{display:block}.movimento-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}.movimento-cards>.cartao-sentimento.is-open{grid-column:1/-1}@media(max-width:980px){.movimento-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){.movimento-cards{grid-template-columns:1fr}}
+
+.tcc-slot{display:contents}
