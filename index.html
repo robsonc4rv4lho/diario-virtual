@@ -531,9 +531,9 @@ body{padding:35px 14px 60px}h1{font-size:2.2rem;letter-spacing:2px}.manifesto{fo
 .archive-status{max-width:1180px;margin:0 auto 20px;color:#a99a86;font:500 .76rem/1.5 var(--fonte-sans);letter-spacing:.4px}
 .container-diario{display:block;max-width:1180px;margin:0 auto;position:relative;z-index:2}
 .movimento{margin:42px auto 58px}
-.movimento-cabecalho{display:flex;flex-direction:column;gap:7px;margin:0 0 22px;padding:0 0 14px;border-bottom:1px solid rgba(196,154,104,.2)}
-.movimento-numero{font:700 .66rem/1.4 var(--fonte-sans);letter-spacing:3px;color:#c49a68}
-.movimento-titulo{margin:0;color:#f0e8dc;font:500 clamp(1.45rem,3vw,2.15rem)/1.2 var(--fonte-subtitulo);letter-spacing:-.3px}
+.movimento-cabecalho{display:flex;flex-direction:column;gap:7px;margin:0 0 22px;padding:0 0 14px;border-bottom:1px solid rgba(61,130,219,.24)}
+.movimento-numero{font:700 .66rem/1.4 var(--fonte-sans);letter-spacing:3px;color:var(--cor-data)}
+.movimento-titulo{margin:0;color:#f7fafc;font:500 clamp(1.45rem,3vw,2.15rem)/1.2 var(--fonte-subtitulo);letter-spacing:-.3px}
 .movimento-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-items:start}
 .movimento-cards .cartao-monografia,.movimento-cards .cartao-sentimento.is-open{grid-column:1/-1}
 .movimento-cards .cartao-sentimento{min-width:0}
@@ -541,10 +541,10 @@ body{padding:35px 14px 60px}h1{font-size:2.2rem;letter-spacing:2px}.manifesto{fo
 @media(max-width:560px){.movimento{margin:30px auto 42px}.movimento-cards{grid-template-columns:1fr;gap:14px}.movimento-cabecalho{margin-bottom:16px}.movimento-cards .cartao-sentimento{padding:20px 18px}}
 
 .archive-tools{max-width:1180px;margin:28px auto 12px;display:flex;align-items:center;gap:14px}
-.archive-tools label{color:#c8b8a0;font:600 .72rem/1.4 var(--fonte-sans);letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
-.archive-tools input{width:min(100%,520px);padding:12px 15px;border:1px solid rgba(196,154,104,.28);border-radius:9px;background:rgba(16,20,28,.78);color:#f0e8dc;font:400 .9rem/1.4 var(--fonte-sans);outline:none}
+.archive-tools label{color:#cbd5e0;font:600 .72rem/1.4 var(--fonte-sans);letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
+.archive-tools input{width:min(100%,520px);padding:12px 15px;border:1px solid rgba(61,130,219,.3);border-radius:9px;background:rgba(16,20,28,.78);color:#e2e8f0;font:400 .9rem/1.4 var(--fonte-sans);outline:none}
 .archive-tools input::placeholder{color:#7f858e}
-.archive-tools input:focus{border-color:#c49a68;box-shadow:0 0 0 3px rgba(196,154,104,.12)}
+.archive-tools input:focus{border-color:var(--cor-data);box-shadow:0 0 0 3px rgba(240,165,0,.12)}
 .archive-status{min-height:1.2em}
 .movimento[hidden],.cartao-sentimento[hidden]{display:none!important}
 @media(max-width:560px){.archive-tools{align-items:stretch;flex-direction:column;gap:7px;margin-top:22px}.archive-tools input{width:100%}}
@@ -721,7 +721,7 @@ body{padding:35px 14px 60px}h1{font-size:2.2rem;letter-spacing:2px}.manifesto{fo
       return response.json();
     }));
     const entries = payloads.flatMap((part) => part.entries || []);
-    if (entries.length !== 98) throw new Error("O arquivo retornou " + entries.length + " registros; eram esperados 98.");
+    if (entries.length !== 91) throw new Error("O arquivo retornou " + entries.length + " registros; eram esperados 91.");
     entries.sort((a, b) => {
       const left = a.source_order == null ? Number.MAX_SAFE_INTEGER : Number(a.source_order);
       const right = b.source_order == null ? Number.MAX_SAFE_INTEGER : Number(b.source_order);
@@ -759,7 +759,7 @@ body{padding:35px 14px 60px}h1{font-size:2.2rem;letter-spacing:2px}.manifesto{fo
       card.append(header, body);
       target.append(card);
     }
-    status.textContent = "99 registros preservados em seis movimentos.";
+    status.textContent = "91 registros preservados em seis movimentos, além do TCC.";
     const search = document.getElementById("archive-search");
     const normalize = (value) => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     search.addEventListener("input", () => {
