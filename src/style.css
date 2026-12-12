@@ -565,3 +565,16 @@ body{padding:35px 14px 60px}h1{font-size:2.2rem;letter-spacing:2px}.manifesto{fo
 .owner-access button{padding:10px 16px;border:1px solid rgba(240,165,0,.5);border-radius:8px;background:rgba(240,165,0,.12);color:#f0c36d;font:700 .78rem var(--fonte-sans);cursor:pointer}
 .owner-access small{display:block;margin-top:8px;color:#c8b8a0}
 @media(max-width:560px){.owner-access form{align-items:stretch;flex-direction:column}.owner-access input{width:100%}}
+
+
+.editor-area{max-width:1180px;margin:0 auto 28px;position:relative;z-index:3;color:#e6e0d8;font-family:var(--fonte-sans)}
+.editor-toggle,.entry-editor button{padding:12px 18px;border:1px solid rgba(240,165,0,.55);border-radius:8px;background:rgba(240,165,0,.12);color:#f0c36d;font:700 .86rem var(--fonte-sans);cursor:pointer}
+.entry-editor{margin-top:16px;padding:22px;border:1px solid rgba(170,145,115,.25);border-radius:12px;background:rgba(16,18,27,.96);display:grid;gap:10px}
+.entry-editor h2{margin:0 0 8px;color:#e8c98e;font-family:var(--fonte-display)}
+.entry-editor label{color:#c8b8a0;font-size:.82rem;font-weight:700}
+.entry-editor input,.entry-editor select,.entry-editor textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid rgba(125,145,170,.3);border-radius:8px;background:#11151e;color:#eee9e1;font:400 .95rem var(--fonte-sans)}
+.entry-editor textarea{resize:vertical;line-height:1.65}
+.editor-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.editor-fields>div{display:grid;gap:8px}
+.entry-editor small{color:#d9bd85}
+@media(max-width:600px){.editor-fields{grid-template-columns:1fr}.entry-editor{padding:15px}}
