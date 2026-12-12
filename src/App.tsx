@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import type { FormEvent } from "react";
+import type { CSSProperties, FormEvent } from "react";
 import { supabase } from "./supabase";
 import "./style.css";
 
+type MediaItem = { id: string; entry_id: string; media_type: "image" | "video" | "music"; url: string; title: string; sort_order?: number };
 type Entry = {
   id: string;
   entry_date?: string;
@@ -10,6 +11,7 @@ type Entry = {
   body_html?: string;
   movement_index: number;
   source_order?: number;
+  mediaItems?: MediaItem[];
 };
 
 const movements = [
@@ -57,23 +59,37 @@ function safeHtml(html: string) {
   return document.body.innerHTML;
 }
 
-function EntryCard({ entry }: { entry: Entry }) {
-  const [open, setOpen] = useState(false);
+function toneForEntry(entry: Entry): CSSProperties {
+  const text = `${entry.title || ""} ${entry.body_html || ""}`.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+  const tones = [
+    { terms: ["amor", "carinho", "helena", "sorriso", "orgulho", "acolh"], a: "#b4778d", b: "#c49a68" },
+    { terms: ["ansiedade", "medo", "angust", "preocup", "panico"], a: "#687da5", b: "#88738f" },
+    { terms: ["raiva", "briga", "frustra", "cobrança", "irrit"], a: "#b4775d", b: "#88738f" },
+    { terms: ["saudade", "perda", "sozinho", "distancia", "luto"], a: "#88738f", b: "#687da5" },
+    { terms: ["recomeç", "consegui", "equilibrio", "esperança", "continuar"], a: "#82916f", b: "#63938d" },
+    { terms: ["escrever", "pensar", "reflet", "compreend", "lembrança"], a: "#a98259", b: "#687da5" },
+  ];
+  const tone = tones.find(({ terms }) => terms.some(term => text.includes(term)));
+  return { "--temp-1": tone?.a || "#77828d", "--temp-2": tone?.b || "#77828d" } as CSSProperties;
+}
 
+function EntryCard({ entry, canEdit, onEdit }: { entry: Entry; canEdit: boolean; onEdit: (entry: Entry) => void }) {
+  const [open, setOpen] = useState(false);
   return (
-    <article className={`cartao-sentimento ${open ? "is-open" : ""}`}>
-      <button
-        className="card-toggle"
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-      >
+    <article className={`cartao-sentimento ${open ? "is-open" : ""}`} data-temp-1 style={toneForEntry(entry)}>
+      <button className="card-toggle" onClick={() => setOpen(!open)} aria-expanded={open}>
         <span className="data-entrada">{entry.entry_date || "Data não informada"}</span>
         <span className="titulo-entrada">{entry.title || "Registro sem título"}</span>
       </button>
-      <div
-        className="conteudo-expansivel"
-        dangerouslySetInnerHTML={{ __html: safeHtml(entry.body_html || "") }}
-      />
+      <div className="conteudo-expansivel">
+        <div dangerouslySetInnerHTML={{ __html: safeHtml(entry.body_html || "") }} />
+        {(entry.mediaItems ?? []).length > 0 && <div className="media-list">
+          {(entry.mediaItems ?? []).map(item => item.media_type === "image"
+            ? <figure key={item.id}><a href={item.url} target="_blank" rel="noopener noreferrer"><img src={item.url} alt={item.title} loading="lazy" /></a><figcaption>{item.title}</figcaption></figure>
+            : <a className="media-link" key={item.id} href={item.url} target="_blank" rel="noopener noreferrer">{item.media_type === "music" ? "♫" : "▶"} {item.title}</a>)}
+        </div>}
+        {canEdit && <button className="entry-edit-button" type="button" onClick={() => onEdit(entry)}>Editar esta lembrança</button>}
+      </div>
     </article>
   );
 }
@@ -92,6 +108,12 @@ export default function App() {
   const [newMovement, setNewMovement] = useState("6");
   const [newBody, setNewBody] = useState("");
   const [saveMessage, setSaveMessage] = useState("");
+  const [activeMovement, setActiveMovement] = useState<number | "all">("all");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [newMediaTitle, setNewMediaTitle] = useState("");
+  const [newMediaUrl, setNewMediaUrl] = useState("");
+  const [newMediaType, setNewMediaType] = useState<"image" | "video" | "music">("music");
+  const [quietTheme, setQuietTheme] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
@@ -108,8 +130,11 @@ export default function App() {
       .then(({ data, error: queryError }) => {
         if (!active) return;
         if (queryError) throw queryError;
-        setEntries((data || []) as Entry[]);
-        setError(data?.length === 91 ? "" : `O banco retornou ${data?.length ?? 0} registros; eram esperados 91.`);
+        const { data: media, error: mediaError } = await supabase.from("archive_media").select("id, entry_id, media_type, url, title, sort_order").not("entry_id", "is", null).order("sort_order", { ascending: true });
+        if (mediaError) throw mediaError;
+        const items = (media || []) as MediaItem[];
+        setEntries((data || []).map(entry => ({ ...(entry as Entry), mediaItems: items.filter(item => item.entry_id === entry.id) })));
+        setError("");
       })
       .catch((reason: unknown) => {
         if (active) setError(reason instanceof Error ? reason.message : "Falha ao carregar o arquivo do banco.");
@@ -124,37 +149,49 @@ export default function App() {
     setAuthMessage(loginError ? "Não foi possível entrar. Confira e-mail e senha." : "Acesso autorizado.");
   }
 
-  async function handleCreateEntry(event: FormEvent<HTMLFormElement>) {
+  async function handleSaveEntry(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!newTitle.trim() || !newBody.trim()) return;
     setSaveMessage("Salvando…");
-    const nextOrder = Math.max(0, ...entries.map(entry => entry.source_order ?? 0)) + 1;
-    const bodyHtml = newBody.trim().split(/\\n\\s*\\n/).map(paragraph =>
-      `<p>${paragraph.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\\n/g, "<br>")}</p>`
+    const bodyHtml = newBody.trim().split(/\\r?\\n\\s*\\r?\\n/).map(paragraph =>
+      `<p>${paragraph.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\\r?\\n/g, "<br>")}</p>`
     ).join("");
-    const record = {
-      id: crypto.randomUUID(),
-      entry_date: newDate.trim(),
-      title: newTitle.trim(),
-      body_html: bodyHtml,
-      movement_index: Number(newMovement),
-      source_order: nextOrder,
-    };
-    const { data, error: insertError } = await supabase
-      .from("archive_entries")
-      .insert(record)
-      .select("id, entry_date, title, body_html, movement_index, source_order")
-      .single();
-    if (insertError) {
-      setSaveMessage("Não foi possível salvar. " + insertError.message);
+    const values = { entry_date: newDate.trim(), title: newTitle.trim(), body_html: bodyHtml, movement_index: Number(newMovement) };
+    const result = editingId
+      ? await supabase.from("archive_entries").update(values).eq("id", editingId).select("id, entry_date, title, body_html, movement_index, source_order").single()
+      : await supabase.from("archive_entries").insert({ ...values, id: crypto.randomUUID(), source_order: Math.max(0, ...entries.map(entry => entry.source_order ?? 0)) + 1 }).select("id, entry_date, title, body_html, movement_index, source_order").single();
+    if (result.error || !result.data) {
+      setSaveMessage("Não foi possível salvar. " + (result.error?.message || "Registro não encontrado."));
       return;
     }
-    setEntries(current => [...current, data as Entry].sort(
-      (a, b) => (a.source_order ?? 0) - (b.source_order ?? 0)
-    ));
-    setNewTitle("");
-    setNewBody("");
-    setShowEditor(false);
-    setSaveMessage("Texto salvo no arquivo.");
+    const previous = entries.find(entry => entry.id === result.data.id);
+    const saved: Entry = { ...(result.data as Entry), mediaItems: previous?.mediaItems ?? [] };
+    if (newMediaTitle.trim() && newMediaUrl.trim()) {
+      try {
+        const parsed = new URL(newMediaUrl.trim());
+        if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("Use um link iniciado por https:// ou http://.");
+        const { data: media, error: mediaError } = await supabase.from("archive_media").insert({ entry_id: saved.id, media_type: newMediaType, url: parsed.href, title: newMediaTitle.trim(), sort_order: saved.mediaItems!.length }).select("id, entry_id, media_type, url, title, sort_order").single();
+        if (mediaError) throw mediaError;
+        saved.mediaItems = [...saved.mediaItems!, media as MediaItem];
+      } catch (reason) {
+        setEntries(current => current.some(entry => entry.id === saved.id) ? current.map(entry => entry.id === saved.id ? saved : entry) : [...current, saved]);
+        setSaveMessage("Texto salvo, mas a mídia não foi associada: " + (reason instanceof Error ? reason.message : "erro desconhecido"));
+        return;
+      }
+    }
+    setEntries(current => current.some(entry => entry.id === saved.id) ? current.map(entry => entry.id === saved.id ? saved : entry) : [...current, saved].sort((a, b) => (a.source_order ?? 0) - (b.source_order ?? 0)));
+    setNewTitle(""); setNewBody(""); setNewMediaTitle(""); setNewMediaUrl(""); setEditingId(null); setShowEditor(false);
+    setSaveMessage(editingId ? "Lembrança atualizada." : "Texto salvo no arquivo.");
+  }
+
+  function startEditing(entry: Entry) {
+    setEditingId(entry.id);
+    setNewTitle(entry.title || "");
+    setNewDate(entry.entry_date || "");
+    setNewMovement(String(entry.movement_index));
+    setNewBody(new DOMParser().parseFromString(entry.body_html || "", "text/html").body.innerText);
+    setNewMediaTitle(""); setNewMediaUrl(""); setSaveMessage(""); setShowEditor(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   async function handleLogout() {
@@ -163,14 +200,12 @@ export default function App() {
   }
 
   const filteredEntries = useMemo(() => {
-    const normalize = (value: string) =>
-      value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const normalize = (value: string) => value.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
     const term = normalize(search.trim());
+    return entries.filter(entry => (activeMovement === "all" || entry.movement_index === activeMovement) && (!term || normalize([entry.entry_date, entry.title, entry.body_html].join(" ")).includes(term)));
+  }, [entries, search, activeMovement]);
 
-    return entries.filter((entry) => (
-      !term || normalize([entry.entry_date, entry.title, entry.body_html].join(" ")).includes(term)
-    ));
-  }, [entries, search]);
+  useEffect(() => { document.documentElement.dataset.theme = quietTheme ? "quiet" : "emotional"; }, [quietTheme]);
 
   return (
     <>
@@ -193,6 +228,7 @@ export default function App() {
           "O diário não é um registo de dor, é um testamento de que continuaste a caminhar,
           a aprender e a encontrar a luz e a leveza pelo caminho."
         </div>
+        <button className="theme-toggle" type="button" onClick={() => setQuietTheme(value => !value)}>{quietTheme ? "Ativar cores emocionais" : "Usar visual discreto"}</button>
       </header>
 
       <div className="owner-access">
@@ -215,8 +251,8 @@ export default function App() {
             {showEditor ? "Fechar editor" : "+ Escrever novo texto"}
           </button>
           {showEditor && (
-            <form className="entry-editor" onSubmit={handleCreateEntry}>
-              <h2>Novo registro</h2>
+            <form className="entry-editor" onSubmit={handleSaveEntry}>
+              <h2>{editingId ? "Editar lembrança" : "Novo registro"}</h2>
               <label htmlFor="new-entry-title">Título</label>
               <input id="new-entry-title" value={newTitle} onChange={e => setNewTitle(e.target.value)} required />
               <div className="editor-fields">
@@ -229,12 +265,19 @@ export default function App() {
               </div>
               <label htmlFor="new-entry-body">Seu texto</label>
               <textarea id="new-entry-body" rows={12} value={newBody} onChange={e => setNewBody(e.target.value)} placeholder="Escreva aqui. Separe os parágrafos com uma linha em branco." required />
-              <button type="submit">Salvar no arquivo</button>
+              <div className="media-editor"><strong>Associar uma mídia (opcional)</strong><label htmlFor="media-kind">Tipo</label><select id="media-kind" value={newMediaType} onChange={e => setNewMediaType(e.target.value as "image" | "video" | "music")}><option value="image">Fotografia / imagem por link</option><option value="video">Vídeo</option><option value="music">Música</option></select><label htmlFor="media-title">Título da mídia</label><input id="media-title" value={newMediaTitle} onChange={e => setNewMediaTitle(e.target.value)} placeholder="Nome da foto, vídeo ou música" /><label htmlFor="media-url">Link da mídia</label><input id="media-url" type="url" value={newMediaUrl} onChange={e => setNewMediaUrl(e.target.value)} placeholder="https://…" /></div>
+              <button type="submit">{editingId ? "Salvar alterações" : "Salvar no arquivo"}</button>
+              {editingId && <button type="button" className="editor-cancel" onClick={() => { setEditingId(null); setNewTitle(""); setNewBody(""); setShowEditor(false); }}>Cancelar edição</button>}
               {saveMessage && <small role="status">{saveMessage}</small>}
             </form>
           )}
         </section>
       )}
+
+      <nav className="movement-nav" aria-label="Filtrar por movimento">
+        <button type="button" className={activeMovement === "all" ? "active" : ""} onClick={() => setActiveMovement("all")}>Todos os movimentos</button>
+        {movements.map((movement, index) => <button type="button" key={movement} className={activeMovement === index + 1 ? "active" : ""} onClick={() => setActiveMovement(index + 1)}>{String(index + 1).padStart(2, "0")} · {movement}</button>)}
+      </nav>
 
       <div className="archive-tools">
         <label htmlFor="archive-search">Buscar no arquivo</label>
@@ -250,7 +293,7 @@ export default function App() {
 
       <div className={error ? "archive-status archive-error" : "archive-status"} role="status" aria-live="polite">
         {error || (entries.length
-          ? `${filteredEntries.length} de 91 registros preservados em seis movimentos, além do TCC.`
+          ? `${filteredEntries.length} de ${entries.length} registros no arquivo, além do TCC.`
           : "Abrindo o arquivo histórico…")}
       </div>
 
@@ -277,7 +320,7 @@ export default function App() {
                   />
                 )}
                 {movementEntries.map((entry) => (
-                  <EntryCard key={entry.id} entry={entry} />
+                  <EntryCard key={entry.id} entry={entry} canEdit={signedIn} onEdit={startEditing} />
                 ))}
               </div>
             </section>
