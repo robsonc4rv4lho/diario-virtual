@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
+import { supabase } from "./supabase";
 import "./style.css";
 
 type Entry = {
@@ -80,33 +82,46 @@ export default function App() {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [signedIn, setSignedIn] = useState(false);
+  const [authMessage, setAuthMessage] = useState("");
 
   useEffect(() => {
-    const paths = [1, 2, 3, 4, 5].map(
-      (part) => `${import.meta.env.BASE_URL}data/archive-${String(part).padStart(2, "0")}.json`,
-    );
+    supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSignedIn(!!session);
+    });
+    return () => listener.subscription.unsubscribe();
+  }, []);
 
-    Promise.all(paths.map(async (path) => {
-      const response = await fetch(path);
-      if (!response.ok) throw new Error("Não foi possível carregar todos os registros.");
-      return response.json();
-    }))
-      .then((archives) => {
-        const allEntries = archives.flatMap((archive) => archive.entries || []) as Entry[];
-        if (allEntries.length !== 91) {
-          throw new Error(`O arquivo retornou ${allEntries.length} registros; eram esperados 91.`);
-        }
-
-        allEntries.sort(
-          (a, b) => (a.source_order ?? Number.MAX_SAFE_INTEGER)
-            - (b.source_order ?? Number.MAX_SAFE_INTEGER),
-        );
-        setEntries(allEntries);
+  useEffect(() => {
+    let active = true;
+    supabase.from("archive_entries").select("id, entry_date, title, body_html, movement_index, source_order")
+      .order("source_order", { ascending: true })
+      .then(({ data, error: queryError }) => {
+        if (!active) return;
+        if (queryError) throw queryError;
+        setEntries((data || []) as Entry[]);
+        setError(data?.length === 91 ? "" : `O banco retornou ${data?.length ?? 0} registros; eram esperados 91.`);
       })
       .catch((reason: unknown) => {
-        setError(reason instanceof Error ? reason.message : "Falha ao abrir o arquivo.");
+        if (active) setError(reason instanceof Error ? reason.message : "Falha ao carregar o arquivo do banco.");
       });
+    return () => { active = false; };
   }, []);
+
+  async function handleLogin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setAuthMessage("Entrando…");
+    const { error: loginError } = await supabase.auth.signInWithPassword({ email, password });
+    setAuthMessage(loginError ? "Não foi possível entrar. Confira e-mail e senha." : "Acesso autorizado.");
+  }
+
+  async function handleLogout() {
+    await supabase.auth.signOut();
+    setAuthMessage("Você saiu da área de edição.");
+  }
 
   const filteredEntries = useMemo(() => {
     const normalize = (value: string) =>
@@ -141,6 +156,20 @@ export default function App() {
         </div>
       </header>
 
+      <div className="owner-access">
+        {signedIn ? (
+          <div><span>Sessão do proprietário ativa</span><button type="button" onClick={handleLogout}>Sair</button></div>
+        ) : (
+          <form onSubmit={handleLogin}>
+            <label htmlFor="owner-email">Acesso do proprietário</label>
+            <input id="owner-email" type="email" placeholder="Seu e-mail" value={email} onChange={e => setEmail(e.target.value)} required />
+            <input type="password" placeholder="Senha do Supabase" value={password} onChange={e => setPassword(e.target.value)} required />
+            <button type="submit">Entrar</button>
+          </form>
+        )}
+        {authMessage && <small role="status">{authMessage}</small>}
+      </div>
+
       <div className="archive-tools">
         <label htmlFor="archive-search">Buscar no arquivo</label>
         <input
@@ -162,7 +191,7 @@ export default function App() {
       <div className="container-diario">
         {movements.map((movement, index) => {
           const movementEntries = filteredEntries.filter(
-            (entry) => entry.movement_index === index,
+            (entry) => entry.movement_index === index + 1,
           );
 
           return (
