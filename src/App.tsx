@@ -86,6 +86,12 @@ export default function App() {
   const [password, setPassword] = useState("");
   const [signedIn, setSignedIn] = useState(false);
   const [authMessage, setAuthMessage] = useState("");
+  const [showEditor, setShowEditor] = useState(false);
+  const [newTitle, setNewTitle] = useState("");
+  const [newDate, setNewDate] = useState(new Date().toLocaleDateString("pt-BR"));
+  const [newMovement, setNewMovement] = useState("6");
+  const [newBody, setNewBody] = useState("");
+  const [saveMessage, setSaveMessage] = useState("");
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
@@ -116,6 +122,39 @@ export default function App() {
     setAuthMessage("Entrando…");
     const { error: loginError } = await supabase.auth.signInWithPassword({ email, password });
     setAuthMessage(loginError ? "Não foi possível entrar. Confira e-mail e senha." : "Acesso autorizado.");
+  }
+
+  async function handleCreateEntry(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaveMessage("Salvando…");
+    const nextOrder = Math.max(0, ...entries.map(entry => entry.source_order ?? 0)) + 1;
+    const bodyHtml = newBody.trim().split(/\\n\\s*\\n/).map(paragraph =>
+      `<p>${paragraph.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\\n/g, "<br>")}</p>`
+    ).join("");
+    const record = {
+      id: crypto.randomUUID(),
+      entry_date: newDate.trim(),
+      title: newTitle.trim(),
+      body_html: bodyHtml,
+      movement_index: Number(newMovement),
+      source_order: nextOrder,
+    };
+    const { data, error: insertError } = await supabase
+      .from("archive_entries")
+      .insert(record)
+      .select("id, entry_date, title, body_html, movement_index, source_order")
+      .single();
+    if (insertError) {
+      setSaveMessage("Não foi possível salvar. " + insertError.message);
+      return;
+    }
+    setEntries(current => [...current, data as Entry].sort(
+      (a, b) => (a.source_order ?? 0) - (b.source_order ?? 0)
+    ));
+    setNewTitle("");
+    setNewBody("");
+    setShowEditor(false);
+    setSaveMessage("Texto salvo no arquivo.");
   }
 
   async function handleLogout() {
@@ -169,6 +208,33 @@ export default function App() {
         )}
         {authMessage && <small role="status">{authMessage}</small>}
       </div>
+
+      {signedIn && (
+        <section className="editor-area">
+          <button className="editor-toggle" type="button" onClick={() => setShowEditor(value => !value)}>
+            {showEditor ? "Fechar editor" : "+ Escrever novo texto"}
+          </button>
+          {showEditor && (
+            <form className="entry-editor" onSubmit={handleCreateEntry}>
+              <h2>Novo registro</h2>
+              <label htmlFor="new-entry-title">Título</label>
+              <input id="new-entry-title" value={newTitle} onChange={e => setNewTitle(e.target.value)} required />
+              <div className="editor-fields">
+                <div><label htmlFor="new-entry-date">Data</label><input id="new-entry-date" value={newDate} onChange={e => setNewDate(e.target.value)} required /></div>
+                <div><label htmlFor="new-entry-movement">Movimento</label>
+                  <select id="new-entry-movement" value={newMovement} onChange={e => setNewMovement(e.target.value)}>
+                    {movements.map((movement, i) => <option key={movement} value={i + 1}>{String(i + 1).padStart(2, "0")} — {movement}</option>)}
+                  </select>
+                </div>
+              </div>
+              <label htmlFor="new-entry-body">Seu texto</label>
+              <textarea id="new-entry-body" rows={12} value={newBody} onChange={e => setNewBody(e.target.value)} placeholder="Escreva aqui. Separe os parágrafos com uma linha em branco." required />
+              <button type="submit">Salvar no arquivo</button>
+              {saveMessage && <small role="status">{saveMessage}</small>}
+            </form>
+          )}
+        </section>
+      )}
 
       <div className="archive-tools">
         <label htmlFor="archive-search">Buscar no arquivo</label>
