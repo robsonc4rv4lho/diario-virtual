@@ -556,3 +556,12 @@ body{padding:35px 14px 60px}h1{font-size:2.2rem;letter-spacing:2px}.manifesto{fo
 .tcc-slot{display:contents}
 
 .cartao-sentimento.is-open .card-toggle{margin-bottom:24px}.card-toggle:focus-visible{outline:2px solid var(--cor-data);outline-offset:5px;border-radius:4px}
+
+
+.owner-access{max-width:1180px;margin:0 auto 24px;position:relative;z-index:3;color:#cbd5e0;font:500 .82rem/1.5 var(--fonte-sans)}
+.owner-access form,.owner-access>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.owner-access label{color:#c8b8a0;font-weight:700;letter-spacing:.5px}
+.owner-access input{min-width:0;width:220px;padding:10px 12px;border:1px solid rgba(61,130,219,.3);border-radius:8px;background:rgba(16,20,28,.9);color:#e2e8f0;font:400 .85rem var(--fonte-sans)}
+.owner-access button{padding:10px 16px;border:1px solid rgba(240,165,0,.5);border-radius:8px;background:rgba(240,165,0,.12);color:#f0c36d;font:700 .78rem var(--fonte-sans);cursor:pointer}
+.owner-access small{display:block;margin-top:8px;color:#c8b8a0}
+@media(max-width:560px){.owner-access form{align-items:stretch;flex-direction:column}.owner-access input{width:100%}}
