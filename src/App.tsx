@@ -127,7 +127,7 @@ export default function App() {
     let active = true;
     supabase.from("archive_entries").select("id, entry_date, title, body_html, movement_index, source_order")
       .order("source_order", { ascending: true })
-      .then(({ data, error: queryError }) => {
+      .then(async ({ data, error: queryError }) => {
         if (!active) return;
         if (queryError) throw queryError;
         const { data: media, error: mediaError } = await supabase.from("archive_media").select("id, entry_id, media_type, url, title, sort_order").not("entry_id", "is", null).order("sort_order", { ascending: true });
@@ -153,8 +153,8 @@ export default function App() {
     event.preventDefault();
     if (!newTitle.trim() || !newBody.trim()) return;
     setSaveMessage("Salvando…");
-    const bodyHtml = newBody.trim().split(/\\r?\\n\\s*\\r?\\n/).map(paragraph =>
-      `<p>${paragraph.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\\r?\\n/g, "<br>")}</p>`
+    const bodyHtml = newBody.trim().split(/\r?\n\s*\r?\n/).map(paragraph =>
+      `<p>${paragraph.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\r?\n/g, "<br>")}</p>`
     ).join("");
     const values = { entry_date: newDate.trim(), title: newTitle.trim(), body_html: bodyHtml, movement_index: Number(newMovement) };
     const result = editingId
