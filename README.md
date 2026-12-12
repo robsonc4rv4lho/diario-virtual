@@ -1,51 +1,24 @@
 # Histórias, Passos e Recomeços
 ### Arquivo Vivo
 
-Um arquivo autobiográfico para guardar, reler e acompanhar os caminhos de uma vida. Reúne textos pessoais organizados em seis movimentos cronológicos e preserva também um espaço especial para o registro do TCC.
+Um lugar para voltar, lembrar e continuar. Um arquivo autobiográfico organizado em seis movimentos cronológicos, com um espaço especial para o TCC.
 
 **Idealizado por Robson Carvalho.**
 
-## Acesse o arquivo
+[ Abrir o Arquivo Vivo ](https://robsonc4rv4lho.github.io/historias-recomecos/)
 
-**[Abrir Histórias, Passos e Recomeços](https://robsonc4rv4lho.github.io/historias-recomecos/)**
+## O que a aplicação oferece
+- Leitura pública dos registros; escrita e edição restritas à conta proprietária.
+- Busca por palavras, títulos e datas, com filtro pelos seis movimentos.
+- Cartões com variações emocionais de cor e opção de visual discreto.
+- Criação e edição de lembranças com salvamento no Supabase.
+- Associação de links de música/vídeo e envio de fotografias privadas.
+- O TCC permanece como peça especial, separada dos registros comuns.
 
-O site foi pensado como uma experiência de leitura: cartões, imagens, cores e uma identidade visual noturna ajudam a percorrer as lembranças sem transformar a história em uma sequência de resumos.
+## Dados e segurança
+O conjunto histórico contém **92 registros**, incluindo “Um dia guardado em fragmentos”. Os textos originais são preservados; registros sem texto não são inventados nem preenchidos.
 
-## Organização
+Para preparar o banco em uma instalação nova, execute `supabase/import-archive.sql`. Para habilitar o envio privado de fotografias, execute também `supabase/setup-private-media.sql`. O arquivo `supabase/check-security.sql` permite conferir as políticas de leitura pública e escrita exclusiva do proprietário.
 
-Os registros estão distribuídos em seis movimentos:
-
-1. Antes dos recomeços
-2. Uma vida começando de uma vez
-3. Quando as mudanças pesam
-4. Aprender a olhar para dentro
-5. Entre perdas e reconstruções
-6. O que permanece e floresce
-
-O TCC permanece como um registro especial, com apresentação visual própria.
-
-## Preservação do conteúdo
-
-Este repositório guarda os textos e os dados que alimentam o arquivo. Os registros são apresentados como foram preservados; não são relatos genéricos nem conteúdo criado para preencher lacunas.
-
-A organização técnica separa a página principal dos arquivos de dados:
-
-- `index.html` — estrutura, apresentação e experiência de leitura.
-- `data/` — registros organizados em arquivos JSON.
-
-## Como funciona
-
-- Acesso pelo navegador, em computador ou celular.
-- Navegação pelos movimentos e consulta dos registros.
-- Busca textual para localizar passagens.
-- Interação adaptada a mouse e toque.
-
-O site publicado é, neste momento, uma experiência de leitura. A criação e a edição de novos textos continuam sob responsabilidade do autor; visitantes não podem alterar o arquivo.
-
-## Sobre este projeto
-
-“Histórias, Passos e Recomeços” é um trabalho pessoal em construção. Seu propósito é preservar a memória, reconhecer transformações e dar continuidade a uma narrativa que não termina na publicação de um site.
-
----
-
-*Um arquivo vivo de histórias, passos e recomeços.*
+## Desenvolvimento
+Aplicação React + TypeScript + Vite. O build é validado automaticamente em pull requests e na branch `app-web`.
