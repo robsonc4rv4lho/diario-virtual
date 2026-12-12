@@ -3,7 +3,7 @@ import type { CSSProperties, FormEvent } from "react";
 import { supabase } from "./supabase";
 import "./style.css";
 
-type MediaItem = { id: string; entry_id: string; media_type: "image" | "video" | "music"; url: string; title: string; sort_order?: number };
+type MediaItem = { id: string; entry_id: string; media_type: "image" | "video" | "music"; url: string; title: string; sort_order?: number; storagePath?: string };
 type Entry = {
   id: string;
   entry_date?: string;
@@ -134,7 +134,7 @@ export default function App() {
         const { data: media, error: mediaError } = await supabase.from("archive_media").select("id, entry_id, media_type, url, title, sort_order").not("entry_id", "is", null).order("sort_order", { ascending: true });
         if (mediaError) throw mediaError;
         const items = (media || []) as MediaItem[];
-        setEntries((data || []).map(entry => ({ ...(entry as Entry), mediaItems: items.filter(item => item.entry_id === entry.id).map(item => item.url.startsWith("storage://") ? { ...item, url: "" } : item) })));
+        setEntries((data || []).map(entry => ({ ...(entry as Entry), mediaItems: items.filter(item => item.entry_id === entry.id).map(item => item.url.startsWith("storage://") ? { ...item, storagePath: item.url.slice("storage://".length), url: "" } : item) })));
         setError("");
       })
       .catch((reason: unknown) => {
@@ -144,16 +144,19 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!signedIn) return;
+    if (!signedIn) {
+      setEntries(current => current.map(entry => ({ ...entry, mediaItems: entry.mediaItems?.map(item => item.storagePath ? { ...item, url: "" } : item) })));
+      return;
+    }
     let active = true;
     (async () => {
       const { data } = await supabase.from("archive_media").select("id, entry_id, media_type, url, title, sort_order").not("entry_id", "is", null).order("sort_order", { ascending: true });
       if (!active || !data) return;
       const hydrated = await Promise.all((data as MediaItem[]).map(async item => {
-        if (item.media_type !== "image" || !item.url.startsWith("storage://")) return item;
-        const path = item.url.slice("storage://".length);
-        const { data: signed } = await supabase.storage.from("archive-media").createSignedUrl(path, 3600);
-        return { ...item, url: signed?.signedUrl || "" };
+        if (item.media_type !== "image" || !item.storagePath && !item.url.startsWith("storage://")) return item;
+        const path = item.storagePath || item.url.slice("storage://".length);
+        const { data: signed } = await supabase.storage.from("archive-media").createSignedUrl(path, 300);
+        return { ...item, storagePath: path, url: signed?.signedUrl || "" };
       }));
       if (active) setEntries(current => current.map(entry => ({ ...entry, mediaItems: hydrated.filter(item => item.entry_id === entry.id) })));
     })();
@@ -193,6 +196,7 @@ export default function App() {
         const { data: media, error: mediaError } = await supabase.from("archive_media").insert({ entry_id: saved.id, media_type: newMediaType, url: parsed.href, title: newMediaTitle.trim(), sort_order: saved.mediaItems!.length }).select("id, entry_id, media_type, url, title, sort_order").single();
         if (mediaError) throw mediaError;
         saved.mediaItems = [...saved.mediaItems!, media as MediaItem];
+        setNewMediaTitle(""); setNewMediaUrl("");
       } catch (reason) {
         setEntries(current => current.some(entry => entry.id === saved.id) ? current.map(entry => entry.id === saved.id ? saved : entry) : [...current, saved]);
         setEditingId(saved.id);
@@ -212,8 +216,8 @@ export default function App() {
         if (uploadError) throw uploadError;
         const { data: media, error: mediaError } = await supabase.from("archive_media").insert({ entry_id: saved.id, media_type: "image", url: `storage://${storagePath}`, title: newPhoto.name, sort_order: saved.mediaItems!.length }).select("id, entry_id, media_type, url, title, sort_order").single();
         if (mediaError) { await supabase.storage.from("archive-media").remove([storagePath]); throw mediaError; }
-        const { data: signed } = await supabase.storage.from("archive-media").createSignedUrl(storagePath, 3600);
-        saved.mediaItems = [...saved.mediaItems!, { ...(media as MediaItem), url: signed?.signedUrl || "" }];
+        const { data: signed } = await supabase.storage.from("archive-media").createSignedUrl(storagePath, 300);
+        saved.mediaItems = [...saved.mediaItems!, { ...(media as MediaItem), storagePath, url: signed?.signedUrl || "" }];
       } catch (reason) {
         setEntries(current => current.some(entry => entry.id === saved.id) ? current.map(entry => entry.id === saved.id ? saved : entry) : [...current, saved]);
         setEditingId(saved.id); setShowEditor(true);
