@@ -60,7 +60,7 @@ function safeHtml(html: string) {
 }
 
 function toneForEntry(entry: Entry): CSSProperties {
-  const text = `${entry.title || ""} ${entry.body_html || ""}`.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+  const text = `${entry.title || ""} ${entry.body_html || ""}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const tones = [
     { terms: ["amor", "carinho", "helena", "sorriso", "orgulho", "acolh"], a: "#b4778d", b: "#c49a68" },
     { terms: ["ansiedade", "medo", "angust", "preocup", "panico"], a: "#687da5", b: "#88738f" },
@@ -152,6 +152,7 @@ export default function App() {
   async function handleSaveEntry(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!newTitle.trim() || !newBody.trim()) return;
+    if (Boolean(newMediaTitle.trim()) !== Boolean(newMediaUrl.trim())) { setSaveMessage("Preencha o título e o link da mídia, ou deixe os dois vazios."); return; }
     setSaveMessage("Salvando…");
     const bodyHtml = newBody.trim().split(/\r?\n\s*\r?\n/).map(paragraph =>
       `<p>${paragraph.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\r?\n/g, "<br>")}</p>`
@@ -175,7 +176,9 @@ export default function App() {
         saved.mediaItems = [...saved.mediaItems!, media as MediaItem];
       } catch (reason) {
         setEntries(current => current.some(entry => entry.id === saved.id) ? current.map(entry => entry.id === saved.id ? saved : entry) : [...current, saved]);
-        setSaveMessage("Texto salvo, mas a mídia não foi associada: " + (reason instanceof Error ? reason.message : "erro desconhecido"));
+        setEditingId(saved.id);
+        setShowEditor(true);
+        setSaveMessage("Texto salvo, mas a mídia não foi associada: " + (reason instanceof Error ? reason.message : "erro desconhecido") + " Corrija o link e tente novamente.");
         return;
       }
     }
