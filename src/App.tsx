@@ -59,18 +59,69 @@ function safeHtml(html: string) {
   return document.body.innerHTML;
 }
 
+const emotionalColors = {
+  amber: "#a98259", rose: "#a96f80", indigo: "#687da5", slate: "#77828d",
+  rust: "#b4775d", plum: "#88738f", teal: "#63938d", moss: "#82916f", gold: "#c49a68",
+};
+
+const emotionalThemes = [
+  { key: "tenderness", color: "rose", terms: ["carinho", "amor", "amada", "amado", "abraç", "beijo", "sorriso", "cumplicidade", "acolh", "apaixon", "sintonia", "te amo", "emocion", "meu bem", "meu amor", "olhar para helena"] },
+  { key: "lightness", color: "gold", terms: ["feliz", "felicidade", "alegria", "rir", "rimos", "prazer", "leveza", "bacana", "comemorar", "festa", "celebrar", "brincar", "divert", "fantastico", "maravilh", "gostoso", "orgulho", "empolga", "satisf", "sorrimos"] },
+  { key: "anxiety", color: "indigo", terms: ["ansiedade", "ansios", "medo", "pavor", "preocup", "crise", "panico", "urgencia", "apreens", "insegur", "angust", "desespero", "desorient", "gatilho", "sobrecarg", "aflito", "nervos", "pressao", "sem respirar", "assustad", "aflição"] },
+  { key: "fatigue", color: "slate", terms: ["cansaço", "cansad", "exaust", "esgot", "sono", "cochil", "dor de cabeça", "dor no corpo", "adoec", "doença", "falta de ar", "indispos", "desanimo", "apatico", "sem forças", "insustentavel", "sem energia", "sem animo"] },
+  { key: "friction", color: "rust", terms: ["raiva", "briga", "discuss", "estress", "rancor", "cobrança", "grito", "desentend", "conflito", "mago", "frustra", "acus", "irrit", "descontent", "hipocrisia", "xingamento", "repreend", "mal estar", "ressent", "impaci"] },
+  { key: "loss", color: "plum", terms: ["separ", "fim do casamento", "divorcio", "perda", "morte", "luto", "desped", "solidão", "sozinho", "distancia", "longe", "ausencia", "descartavel", "vazio", "saudades", "falta dos meus pais", "encerrar um capitulo"] },
+  { key: "rebuilding", color: "moss", terms: ["recomeç", "consegui", "avanço", "vencemos", "esperança", "retomar", "aprender", "equilibrio", "superar", "força", "construir", "processo", "caminhar", "melhora", "progresso", "tentar", "continuar", "resposta", "retorno ao trabalho", "novo emprego", "assinar os documentos", "pedalar", "obstinado", "quilometros"] },
+  { key: "reflection", color: "amber", terms: ["escrever", "texto", "leitura", "livro", "reflet", "pensar", "compreend", "ideia", "pesquisa", "historia", "palavras", "organizar a cabeça", "percebi", "aprendi", "entendi", "question", "significado", "reconhecimento de si", "própria história", "propria historia"] },
+  { key: "belonging", color: "teal", terms: ["meus pais", "casa dos meus pais", "em familia", "juntos", "pertenc", "acolhimento", "presença dos meus pais", "presenca dos meus pais", "avós", "avos", "vínculo", "vinculo", "companhia", "ao lado de"] },
+  { key: "uncertainty", color: "indigo", terms: ["incerteza", "duvida", "nao sei", "talvez", "sem saber", "confuso", "confusao", "indefini", "nao faco ideia", "nao tenho certeza"] },
+  { key: "serenity", color: "teal", terms: ["tranquilo", "tranquilidade", "paz", "serenidade", "calma", "sossego", "refugio", "respirar aliviado", "descans", "em paz"] },
+  { key: "creativity", color: "amber", terms: ["criativ", "gambiarra", "bricolage", "invent", "plantas", "comedouro", "construí", "construi", "curiosidade", "descobrir", "explorar", "experiencia"] },
+  { key: "autonomy", color: "moss", terms: ["por mim", "fazer o que quero", "escolhi", "liberdade", "autonomia", "independente", "decidi", "minhas escolhas", "ser feliz comigo mesmo"] },
+];
+
+const companionColor: Record<string, keyof typeof emotionalColors> = {
+  tenderness: "gold", lightness: "teal", anxiety: "slate", fatigue: "indigo",
+  friction: "rose", loss: "slate", rebuilding: "teal", reflection: "plum",
+  belonging: "moss", uncertainty: "plum", serenity: "moss", creativity: "teal", autonomy: "gold",
+};
+
+function normalizeMemoryText(value: string): string {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ");
+}
+
+function scoreTheme(text: string, title: string, terms: string[]): number {
+  return terms.reduce((score, term) => {
+    const needle = normalizeMemoryText(term);
+    let from = 0;
+    let count = 0;
+    while ((from = text.indexOf(needle, from)) !== -1 && count < 4) {
+      const before = text.slice(Math.max(0, from - 52), from);
+      const negated = /(?:\bnao|\bnunca|\bsem|\bjamais|\bnem|\bdeixei de)\s+(?:[\w,;:!?-]+\s+){0,5}$/i.test(before);
+      if (!negated) count++;
+      from += needle.length;
+    }
+    const titleCount = title.split(needle).length - 1;
+    return score + Math.min(count, 3) + Math.min(titleCount, 2) * 2.2;
+  }, 0);
+}
+
 function toneForEntry(entry: Entry): CSSProperties {
-  const text = `${entry.title || ""} ${entry.body_html || ""}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  const tones = [
-    { terms: ["amor", "carinho", "helena", "sorriso", "orgulho", "acolh"], a: "#b4778d", b: "#c49a68" },
-    { terms: ["ansiedade", "medo", "angust", "preocup", "panico"], a: "#687da5", b: "#88738f" },
-    { terms: ["raiva", "briga", "frustra", "cobrança", "irrit"], a: "#b4775d", b: "#88738f" },
-    { terms: ["saudade", "perda", "sozinho", "distancia", "luto"], a: "#88738f", b: "#687da5" },
-    { terms: ["recomeç", "consegui", "equilibrio", "esperança", "continuar"], a: "#82916f", b: "#63938d" },
-    { terms: ["escrever", "pensar", "reflet", "compreend", "lembrança"], a: "#a98259", b: "#687da5" },
-  ];
-  const tone = tones.find(({ terms }) => terms.some(term => text.includes(term)));
-  return { "--temp-1": tone?.a || "#77828d", "--temp-2": tone?.b || "#77828d" } as CSSProperties;
+  const title = normalizeMemoryText(entry.title || "");
+  const body = normalizeMemoryText((entry.body_html || "").replace(/<[^>]*>/g, " "));
+  if (body.replace(/[^a-z]/g, "").length < 45 || /este registro ainda nao tem texto|hoje o dia\.\.\./.test(body)) {
+    return { "--temp-1": emotionalColors.slate, "--temp-2": emotionalColors.slate } as CSSProperties;
+  }
+  const ranked = emotionalThemes.map(theme => ({ ...theme, score: scoreTheme(body, title, theme.terms) }))
+    .filter(theme => theme.score >= 1.6)
+    .sort((a, b) => b.score - a.score);
+  if (!ranked.length) return { "--temp-1": emotionalColors.slate, "--temp-2": emotionalColors.slate } as CSSProperties;
+  const first = ranked[0];
+  const second = ranked.find(theme => theme.key !== first.key && theme.score >= first.score * 0.42);
+  return {
+    "--temp-1": emotionalColors[first.color as keyof typeof emotionalColors],
+    "--temp-2": second ? emotionalColors[second.color as keyof typeof emotionalColors] : emotionalColors[companionColor[first.key]],
+  } as CSSProperties;
 }
 
 function EntryCard({ entry, canEdit, onEdit }: { entry: Entry; canEdit: boolean; onEdit: (entry: Entry) => void }) {
