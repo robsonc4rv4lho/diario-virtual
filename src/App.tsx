@@ -84,7 +84,7 @@ function EntryCard({ entry, canEdit, onEdit }: { entry: Entry; canEdit: boolean;
       <div className="conteudo-expansivel">
         <div dangerouslySetInnerHTML={{ __html: safeHtml(entry.body_html || "") }} />
         {(entry.mediaItems ?? []).length > 0 && <div className="media-list">
-          {(entry.mediaItems ?? []).map(item => item.media_type === "image"
+          {(entry.mediaItems ?? []).filter(item => item.url).map(item => item.media_type === "image"
             ? <figure key={item.id}><a href={item.url} target="_blank" rel="noopener noreferrer"><img src={item.url} alt={item.title} loading="lazy" /></a><figcaption>{item.title}</figcaption></figure>
             : <a className="media-link" key={item.id} href={item.url} target="_blank" rel="noopener noreferrer">{item.media_type === "music" ? "♫" : "▶"} {item.title}</a>)}
         </div>}
@@ -113,6 +113,7 @@ export default function App() {
   const [newMediaTitle, setNewMediaTitle] = useState("");
   const [newMediaUrl, setNewMediaUrl] = useState("");
   const [newMediaType, setNewMediaType] = useState<"image" | "video" | "music">("music");
+  const [newPhoto, setNewPhoto] = useState<File | null>(null);
   const [quietTheme, setQuietTheme] = useState(false);
 
   useEffect(() => {
@@ -133,7 +134,7 @@ export default function App() {
         const { data: media, error: mediaError } = await supabase.from("archive_media").select("id, entry_id, media_type, url, title, sort_order").not("entry_id", "is", null).order("sort_order", { ascending: true });
         if (mediaError) throw mediaError;
         const items = (media || []) as MediaItem[];
-        setEntries((data || []).map(entry => ({ ...(entry as Entry), mediaItems: items.filter(item => item.entry_id === entry.id) })));
+        setEntries((data || []).map(entry => ({ ...(entry as Entry), mediaItems: items.filter(item => item.entry_id === entry.id).map(item => item.url.startsWith("storage://") ? { ...item, url: "" } : item) })));
         setError("");
       })
       .catch((reason: unknown) => {
@@ -141,6 +142,23 @@ export default function App() {
       });
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    if (!signedIn) return;
+    let active = true;
+    (async () => {
+      const { data } = await supabase.from("archive_media").select("id, entry_id, media_type, url, title, sort_order").not("entry_id", "is", null).order("sort_order", { ascending: true });
+      if (!active || !data) return;
+      const hydrated = await Promise.all((data as MediaItem[]).map(async item => {
+        if (item.media_type !== "image" || !item.url.startsWith("storage://")) return item;
+        const path = item.url.slice("storage://".length);
+        const { data: signed } = await supabase.storage.from("archive-media").createSignedUrl(path, 3600);
+        return { ...item, url: signed?.signedUrl || "" };
+      }));
+      if (active) setEntries(current => current.map(entry => ({ ...entry, mediaItems: hydrated.filter(item => item.entry_id === entry.id) })));
+    })();
+    return () => { active = false; };
+  }, [signedIn]);
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -153,6 +171,7 @@ export default function App() {
     event.preventDefault();
     if (!newTitle.trim() || !newBody.trim()) return;
     if (Boolean(newMediaTitle.trim()) !== Boolean(newMediaUrl.trim())) { setSaveMessage("Preencha o título e o link da mídia, ou deixe os dois vazios."); return; }
+    if (newPhoto && (!/^image\\/(jpeg|png|webp|gif)$/.test(newPhoto.type) || newPhoto.size > 12_000_000)) { setSaveMessage("Escolha uma imagem JPG, PNG, WebP ou GIF de até 12 MB."); return; }
     setSaveMessage("Salvando…");
     const bodyHtml = newBody.trim().split(/\r?\n\s*\r?\n/).map(paragraph =>
       `<p>${paragraph.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\r?\n/g, "<br>")}</p>`
@@ -182,8 +201,28 @@ export default function App() {
         return;
       }
     }
+    if (newPhoto) {
+      let storagePath = "";
+      try {
+        const { data: sessionData } = await supabase.auth.getSession();
+        if (!sessionData.session) throw new Error("Entre novamente para enviar fotografias.");
+        const safeName = newPhoto.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+        storagePath = `${sessionData.session.user.id}/${saved.id}/${crypto.randomUUID()}-${safeName}`;
+        const { error: uploadError } = await supabase.storage.from("archive-media").upload(storagePath, newPhoto, { contentType: newPhoto.type });
+        if (uploadError) throw uploadError;
+        const { data: media, error: mediaError } = await supabase.from("archive_media").insert({ entry_id: saved.id, media_type: "image", url: `storage://${storagePath}`, title: newPhoto.name, sort_order: saved.mediaItems!.length }).select("id, entry_id, media_type, url, title, sort_order").single();
+        if (mediaError) { await supabase.storage.from("archive-media").remove([storagePath]); throw mediaError; }
+        const { data: signed } = await supabase.storage.from("archive-media").createSignedUrl(storagePath, 3600);
+        saved.mediaItems = [...saved.mediaItems!, { ...(media as MediaItem), url: signed?.signedUrl || "" }];
+      } catch (reason) {
+        setEntries(current => current.some(entry => entry.id === saved.id) ? current.map(entry => entry.id === saved.id ? saved : entry) : [...current, saved]);
+        setEditingId(saved.id); setShowEditor(true);
+        setSaveMessage("Texto salvo, mas a fotografia não foi associada: " + (reason instanceof Error ? reason.message : "erro desconhecido") + " Tente novamente.");
+        return;
+      }
+    }
     setEntries(current => current.some(entry => entry.id === saved.id) ? current.map(entry => entry.id === saved.id ? saved : entry) : [...current, saved].sort((a, b) => (a.source_order ?? 0) - (b.source_order ?? 0)));
-    setNewTitle(""); setNewBody(""); setNewMediaTitle(""); setNewMediaUrl(""); setEditingId(null); setShowEditor(false);
+    setNewTitle(""); setNewBody(""); setNewMediaTitle(""); setNewMediaUrl(""); setNewPhoto(null); setEditingId(null); setShowEditor(false);
     setSaveMessage(editingId ? "Lembrança atualizada." : "Texto salvo no arquivo.");
   }
 
@@ -193,7 +232,7 @@ export default function App() {
     setNewDate(entry.entry_date || "");
     setNewMovement(String(entry.movement_index));
     setNewBody(new DOMParser().parseFromString(entry.body_html || "", "text/html").body.innerText);
-    setNewMediaTitle(""); setNewMediaUrl(""); setSaveMessage(""); setShowEditor(true);
+    setNewMediaTitle(""); setNewMediaUrl(""); setNewPhoto(null); setSaveMessage(""); setShowEditor(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -268,7 +307,7 @@ export default function App() {
               </div>
               <label htmlFor="new-entry-body">Seu texto</label>
               <textarea id="new-entry-body" rows={12} value={newBody} onChange={e => setNewBody(e.target.value)} placeholder="Escreva aqui. Separe os parágrafos com uma linha em branco." required />
-              <div className="media-editor"><strong>Associar uma mídia (opcional)</strong><label htmlFor="media-kind">Tipo</label><select id="media-kind" value={newMediaType} onChange={e => setNewMediaType(e.target.value as "image" | "video" | "music")}><option value="image">Fotografia / imagem por link</option><option value="video">Vídeo</option><option value="music">Música</option></select><label htmlFor="media-title">Título da mídia</label><input id="media-title" value={newMediaTitle} onChange={e => setNewMediaTitle(e.target.value)} placeholder="Nome da foto, vídeo ou música" /><label htmlFor="media-url">Link da mídia</label><input id="media-url" type="url" value={newMediaUrl} onChange={e => setNewMediaUrl(e.target.value)} placeholder="https://…" /></div>
+              <div className="media-editor"><strong>Associar uma mídia (opcional)</strong><label htmlFor="media-kind">Tipo</label><select id="media-kind" value={newMediaType} onChange={e => setNewMediaType(e.target.value as "image" | "video" | "music")}><option value="image">Fotografia / imagem por link</option><option value="video">Vídeo</option><option value="music">Música</option></select><label htmlFor="media-title">Título da mídia</label><input id="media-title" value={newMediaTitle} onChange={e => setNewMediaTitle(e.target.value)} placeholder="Nome da foto, vídeo ou música" /><label htmlFor="media-url">Link da mídia (música, vídeo ou imagem)</label><input id="media-url" type="url" value={newMediaUrl} onChange={e => setNewMediaUrl(e.target.value)} placeholder="https://…" /><label htmlFor="media-photo">Ou enviar uma fotografia privada</label><input id="media-photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={e => setNewPhoto(e.target.files?.[0] ?? null)} /><small>Fotografias enviadas ficam privadas e só aparecem para o proprietário.</small></div>
               <button type="submit">{editingId ? "Salvar alterações" : "Salvar no arquivo"}</button>
               {editingId && <button type="button" className="editor-cancel" onClick={() => { setEditingId(null); setNewTitle(""); setNewBody(""); setShowEditor(false); }}>Cancelar edição</button>}
               {saveMessage && <small role="status">{saveMessage}</small>}
