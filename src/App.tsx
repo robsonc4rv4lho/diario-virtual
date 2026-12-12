@@ -171,7 +171,7 @@ export default function App() {
     event.preventDefault();
     if (!newTitle.trim() || !newBody.trim()) return;
     if (Boolean(newMediaTitle.trim()) !== Boolean(newMediaUrl.trim())) { setSaveMessage("Preencha o título e o link da mídia, ou deixe os dois vazios."); return; }
-    if (newPhoto && (!/^image\\/(jpeg|png|webp|gif)$/.test(newPhoto.type) || newPhoto.size > 12_000_000)) { setSaveMessage("Escolha uma imagem JPG, PNG, WebP ou GIF de até 12 MB."); return; }
+    if (newPhoto && (!/^image\/(jpeg|png|webp|gif)$/.test(newPhoto.type) || newPhoto.size > 12_000_000)) { setSaveMessage("Escolha uma imagem JPG, PNG, WebP ou GIF de até 12 MB."); return; }
     setSaveMessage("Salvando…");
     const bodyHtml = newBody.trim().split(/\r?\n\s*\r?\n/).map(paragraph =>
       `<p>${paragraph.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\r?\n/g, "<br>")}</p>`
